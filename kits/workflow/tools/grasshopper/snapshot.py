@@ -146,6 +146,7 @@ def save(png_path, rhino_doc, view="Aerial", run=None, tool="tower", width=1200,
             saved = rhino_doc.NamedViews[index].Viewport
             port.ChangeToPerspectiveProjection(True, saved.Camera35mmLensLength)
             port.SetCameraLocations(saved.TargetPoint, saved.CameraLocation)
+            port.Camera35mmLensLength = saved.Camera35mmLensLength  # the call above keeps the viewport's own lens
             port.CameraUp = Rhino.Geometry.Vector3d.ZAxis
             framed = f"the named view '{view}'"
         elif view.lower() == "plan" and _plan(rhino_doc, port):
