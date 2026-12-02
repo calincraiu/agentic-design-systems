@@ -402,8 +402,11 @@ async function contextWidget(root) {
 // data-kit="dice", or several kits in one prompt: data-kit="add,dice"
 // data-mode="manual": no prompt. A zip to download and unzip, and the kit folders to copy from, for copying by hand.
 // data-mode="zip": the zip only, with no prompt and no course-folder paths.
+// data-replace="tools/tower/tower.gh,tools/tower/tower.md": newer versions of course tools students already have;
+// the prompt asks to keep their copy under old/ and copy the new one.
 async function takeaway(root) {
-  const k = await getJSON(`/api/kits/${root.dataset.kit}`);
+  const replace = root.dataset.replace ? `?replace=${encodeURIComponent(root.dataset.replace)}` : "";
+  const k = await getJSON(`/api/kits/${root.dataset.kit}${replace}`);
   const mode = root.dataset.mode;
   if (mode === "manual" || mode === "zip") {
     const s = k.folder.length > 1 ? "s" : "";
@@ -493,9 +496,63 @@ function contact(root) {
       el("figcaption", {}, name.trim().replace(/-/g, " "))))));
 }
 
+// ---------------------------------------------------------------- three clients, one tower (Session 3)
+// Every number is from the real tools, measured in Rhino by scripts/make_dumbo_images.py series() and stored in
+// app/static/data/dumbo-towers.json: the widget only looks rows up and compares them with each client's limits.
+// data-floors="20": where the slider starts. data-guess: the verdicts stay covered until "Show the verdicts".
+async function clientsWidget(root) {
+  const data = await getJSON("/static/data/dumbo-towers.json");
+  const floorsList = [...new Set(data.rows.map(r => r.floors))].sort((a, b) => a - b);
+  const hasPodium = data.rows.some(r => r.podium_floors > 0);
+  let i = Math.max(0, floorsList.indexOf(+root.dataset.floors || floorsList[0]));
+  const slider = el("input", { type: "range", min: 0, max: floorsList.length - 1, step: 1, value: i, "aria-label": "floors" });
+  const podium = el("input", { type: "checkbox" });
+  const floorsOut = el("output", { class: "big" });
+  const img = el("img", { alt: "" });
+  const facts = el("p", { class: "facts" });
+  const cards = el("div", { class: "verdicts" });
+  const pass = (v, op, limit) => op === "<" ? v < limit : op === "<=" ? v <= limit : op === ">=" ? v >= limit : v > limit;
+  // as the tool gave it, to 2 decimals at most: 2.02 % against "under 2 %" must not read as 2.0
+  const show = (v, unit) => `${Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : String(Math.round(v * 100) / 100)}${unit ? " " + unit : ""}`;
+  const opText = { "<": "under", "<=": "at most", ">=": "at least", ">": "over" };
+  const update = () => {
+    const floors = floorsList[+slider.value], pod = podium.checked ? Math.max(...data.rows.map(r => r.podium_floors)) : 0;
+    const row = data.rows.find(r => r.floors === floors && r.podium_floors === pod);
+    floorsOut.textContent = `${floors} floors${pod ? ` on a ${pod}-floor podium` : ""}`;
+    img.src = `/static/img/${row.image}.png`;
+    img.alt = `${floorsOut.textContent}, seen from the East River`;
+    facts.textContent = `${show(row.height_m, "m")} high · ${show(row.gfa_m2, "m²")} of floor area · floor area ratio ${row.far}`;
+    cards.replaceChildren(...data.clients.map(c => {
+      const checks = c.limits.map(l => ({ ...l, v: row[l.metric], ok: pass(row[l.metric], l.op, l.value) }));
+      const fails = checks.filter(x => !x.ok).length;
+      return el("div", { class: `client c-${c.colour}` },
+        el("div", { class: "who" }, el("strong", {}, c.name), el("span", {}, c.who)),
+        el("div", { class: `say ${fails ? "fail" : "pass"}` }, fails ? `No: fails ${fails} of ${checks.length}` : "Yes: passes every limit"),
+        el("table", {}, ...checks.map(x => el("tr", { class: x.ok ? "ok" : "no" },
+          el("td", {}, x.what), el("td", {}, x.metric === "beyond_plot_m" ? (x.v > 0 ? `${show(x.v, "m")} over` : "inside") : show(x.v, x.unit)),
+          el("td", { class: "lim" }, x.metric === "beyond_plot_m" ? "" : `${opText[x.op]} ${x.value}${x.unit ? " " + x.unit : ""}`),
+          el("td", { class: "mark" }, x.ok ? "PASS" : "FAIL")))));
+    }));
+  };
+  slider.addEventListener("input", update);
+  podium.addEventListener("change", update);
+  const reveal = el("button", { class: "reveal", onclick: () => { root.classList.remove("guessing"); reveal.remove(); } }, "Show the verdicts");
+  if ("guess" in root.dataset) root.classList.add("guessing");
+  update();
+  root.classList.add("clients-w");
+  root.append(el("div", { class: "clients" },
+    el("div", { class: "view" }, img,
+      el("div", { class: "controls" }, floorsOut, slider,
+        hasPodium ? el("label", { class: "row" }, podium, "on a 2-floor podium, filling the plot") : null),
+      facts,
+      el("details", { class: "behind" }, el("summary", {}, "Where these numbers come from"),
+        el("p", {}, data.about + " Each is the value the tool returned; nothing is estimated between rows."))),
+    el("div", { class: "side" }, cards, "guess" in root.dataset ? reveal : null)));
+}
+
 // ---------------------------------------------------------------- wiring
 const WIDGETS = { add: addWidget, dice, "llm-vs-tool": llmVsTool, tries, tower: towerWidget, file: fileWidget, skill: skillWidget,
-  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact };
+  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact, clients: clientsWidget };
 const UNBOXED = new Set(["figure", "contact"]);
 const loading = [...document.querySelectorAll("[data-widget]")].map(root => {
   const make = WIDGETS[root.dataset.widget];

@@ -31,7 +31,7 @@ def test_kit_settings_are_identical_so_copying_a_second_kit_is_harmless():
 
 def test_every_tool_declares_its_dependencies_inline():
     for tool in KITS.glob("*/tools/**/*.py"):
-        if tool.name in ("drawing.py", "gallery.py", "runner.py"):  # plumbing; runner.py runs inside Rhino
+        if tool.name in ("drawing.py", "gallery.py", "runner.py", "snapshot.py"):  # plumbing; these two run in Rhino
             continue
         assert tool.read_text(encoding="utf-8").startswith("# /// script"), tool
 
@@ -164,3 +164,391 @@ def test_no_kit_holds_a_tool_students_build_themselves():
     assert not (KITS / "gh" / "tools" / "sum").exists()
     assert (KITS / "sum" / "tools" / "sum" / "sum.gh").exists()  # the reference copy, a kit of its own
     assert not list(KITS.glob("*/tools/daylit"))
+
+# Session 3 ---------------------------------------------------------------------
+
+
+def test_the_tower_contract_quotes_the_session_3_cases_checked_in_rhino():
+    """corners, rotation, podium_floors, fit and setback were checked in Rhino (Rhino 9) with these cases; at 0 (fit
+    false) they change nothing."""
+    contract = (KITS / "site" / "tools" / "tower" / "tower.md").read_text(encoding="utf-8")
+    for name in ("`in:corners`", "`in:rotation`", "`in:podium_floors`", "`in:fit`", "`in:setback`", "`out:far`",
+                 "`out:plot_m2`", "`out:podium_m2`", "`out:clipped_m2`"):
+        assert name in contract, name
+    for case, expected in [("`corners = 0.5`", "`gfa_m2 = 4542.48`"), ("corners = 1`", "`gfa_m2 = 98.54`"),
+                           ("`width = 20, depth = 20, corners = 1`", "`gfa_m2 = 3769.91`"),
+                           ("`width = 34, depth = 34, corners = 0.9`", "`beyond_plot_m = 2`"),
+                           ("`rotation = 30`", "`gfa_m2 = 4800`"), ("rotation = 45`", "`beyond_plot_m = 2.68`"),
+                           ("`podium_floors = 2`", "`podium_m2 = 1800`, `far = 7.33`"),
+                           ("`fit = true, width = 34`", "`gfa_m2 = 7200`, `clipped_m2 = 960`, `beyond_plot_m = 0`"),
+                           ("`fit = true, setback = 2`", "`clipped_m2 = 0`"),
+                           ("`fit = true, setback = 5, width = 24, depth = 24`", "`clipped_m2 = 2112`"),
+                           ("lean = 40, lean_dir = 90`", "`height_m = 35`, `clipped_m2 = 1236.84`")]:
+        row = next((line for line in contract.splitlines() if case in line), "")
+        assert expected in row, (case, row)
+
+
+def test_appraisal_passes_its_contract_and_defaults_to_the_developers_numbers(tmp_path):
+    tool = KITS / "workflow" / "tools" / "appraisal.py"
+    contract = (KITS / "workflow" / "tools" / "appraisal.md").read_text(encoding="utf-8")
+    card = (KITS / "workflow" / "clients" / "developer.md").read_text(encoding="utf-8")
+    first = run(tmp_path, str(tool), "--gfa", "4800").stdout
+    assert "Sellable area: 3840 m2" in first and "Flats: 48" in first and "Profit: $-10.9m" in first
+    assert "Profit on cost: -14.3 %" in first
+    assert "Profit on cost: 46.0 %" in run(tmp_path, str(tool), "--gfa", "16000").stdout
+    third = run(tmp_path, str(tool), "--gfa", "20000", "--efficiency", "0.7").stdout
+    assert "Flats: 175" in third and "Profit on cost: 36.0 %" in third
+    assert "Profit on cost: 109.2 %" in run(tmp_path, str(tool), "--gfa", "4800", "--land-cost", "0").stdout
+    assert run(tmp_path, str(tool), "--gfa", "5000", "--efficiency", "1.2").returncode == 2
+    for figure in ("-14.3 %", "46.0 %", "36.0 %", "109.2 %"):
+        assert figure in contract, figure
+    for assumption in ("$45,000,000", "$6,500 per m²", "$17,000 per m²", "| 0.8 |", "| 80 m² |"):
+        assert assumption in card, assumption
+    code = tool.read_text(encoding="utf-8")
+    for default in ("default=0.8", "default=80", "default=6500", "default=17000", "default=45_000_000"):
+        assert default in code, default
+
+
+PAGE = KITS / "client-page" / "tools" / "client_page"
+REFERENCE = KITS.parent / "instructor" / "solutions" / "dumbo-workflow"
+
+
+def load(path, name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def serve_module():
+    return load(PAGE / "serve.py", "serve")
+
+
+def studio_folder(tmp_path):
+    """A student's folder after Part 3: the kits, and the reference studio workflow."""
+    for kit in ("workflow", "client-page"):
+        shutil.copytree(KITS / kit, tmp_path, dirs_exist_ok=True)
+    skill = tmp_path / ".claude" / "skills" / "dumbo-workflow"
+    skill.mkdir(parents=True)
+    for name in ("SKILL.md", "client.json"):
+        shutil.copy(REFERENCE / name, skill / name)
+    return tmp_path
+
+
+def send(s, folder, wish="Many flats", who="Dana Reyes", card="developer", title="x", limits=None, **answers):
+    return s.write_request(folder, None, who, card, title, dict(answers, wish=wish), limits)
+
+
+def test_anyone_can_send_a_request_with_their_own_limits(tmp_path):
+    import json
+    from datetime import datetime
+    s = serve_module()
+    empty = tmp_path / "empty"
+    shutil.copytree(KITS / "client-page", empty)
+    assert send(s, empty)[0] == 409  # no workflow yet: /workflow-builder first
+    folder = studio_folder(tmp_path / "studio")
+    info = s.studio_info(folder)
+    assert [w["workflow"] for w in info["workflows"]] == ["dumbo-workflow"]
+    cards = {c["card"]: c for c in info["cards"]}
+    assert set(cards) == {"developer", "planner", "community"} and cards["planner"]["client_name"] == "Sam Okafor"
+    assert cards["planner"]["words"].startswith("Brooklyn Bridge Park is one of")
+    assert send(s, folder, who="  ")[0] == 400  # who are you?
+    assert send(s, folder, card="mayor")[0] == 400  # not a card
+    assert send(s, folder, wish="  ")[0] == 400
+    assert send(s, folder, floors_in_mind=81)[0] == 400
+    assert send(s, folder, floors_in_mind=4.5)[0] == 400
+    assert send(s, folder, matters_most="Cheap")[0] == 400
+    assert send(s, folder, limits={"beauty": 10})[0] == 400  # not a limit this studio measures
+    assert send(s, folder, limits={"park_sun": 101})[0] == 400
+    assert s.write_request(folder, "other-workflow", "Jo", None, "x", {"wish": "a"})[0] == 409
+    assert s.make_slug("developer", "River tower!", datetime(2026, 12, 8, 10, 15)) == "20261208-1015-developer-river-tower"
+    code, reply = send(s, folder, wish="A hotel with a public roof", who="Jo Park, hotel operator", card="", title="",
+                       limits={"park_sun": "2.5", "far": ""}, floors_in_mind="40")
+    assert code == 201 and reply["project"].endswith("-jo-park-hotel-operator-a-hotel-with-a")
+    request = json.loads((folder / "projects" / reply["project"] / "request.json").read_text(encoding="utf-8"))
+    assert request["answers"] == {"wish": "A hotel with a public roof", "floors_in_mind": 40} and request["by"] == "client"
+    assert request["client"] == "Jo Park, hotel operator" and request["card"] is None
+    assert request["workflow"] == "dumbo-workflow" and request["limits"] == {"park_sun": 2.5}
+    state = s.project_state(folder, reply["project"])
+    assert state["form"]["workflow"] == "dumbo-workflow" and s.list_projects(folder)[0]["client"] == "Jo Park, hotel operator"
+    assert s.project_dir(folder, "..") is None and s.project_state(folder, "../x") is None
+
+
+def test_a_gate_can_be_asked_again_after_a_no(tmp_path):
+    import json
+    s = serve_module()
+    folder = studio_folder(tmp_path)
+    project = send(s, folder, title="River tower")[1]["project"]
+    path = folder / "projects" / project
+    assert s.list_projects(folder)[0]["stage"] == "request" and not (path / "status.json").exists()
+    assert s.write_decision(folder, project, "approve_brief", "yes")[0] == 409  # no gate open yet
+
+    def ask(number):
+        gate = {"id": "approve_brief", "round": number, "question": "?", "choices": [{"id": "yes"}, {"id": "no"}]}
+        (path / "status.json").write_text(json.dumps({"stage": "brief", "gate": gate}), encoding="utf-8")
+
+    ask(1)
+    assert s.list_projects(folder)[0]["waiting"]
+    assert s.write_decision(folder, project, "choose_option", "A")[0] == 409  # not the open gate
+    assert s.write_decision(folder, project, "approve_brief", "maybe")[0] == 400
+    assert s.write_decision(folder, project, "approve_brief", "no", "Lower, please")[0] == 201
+    assert s.write_decision(folder, project, "approve_brief", "yes")[0] == 409  # answered once, for good
+    state = s.project_state(folder, project)
+    assert state["open_gate"] is None and state["answered"]
+    ask(2)  # the workflow rewrote the brief and asks again
+    assert s.project_state(folder, project)["open_gate"]["round"] == 2
+    assert s.write_decision(folder, project, "approve_brief", "yes")[0] == 201
+    state = s.project_state(folder, project)
+    assert [d["choice"] for d in state["history"]] == ["no", "yes"] and state["decisions"]["approve_brief"]["round"] == 2
+
+
+def test_the_studio_is_told_what_to_do_next_oldest_first(tmp_path):
+    import json
+    import os
+    s = serve_module()
+    wait = load(PAGE / "wait.py", "wait")
+    folder = studio_folder(tmp_path)
+    assert wait.jobs(folder) == [] and not s.studio_state(folder)["open"]
+    first = send(s, folder, "a", title="One")[1]["project"]
+    (folder / "projects" / first / "request.json").write_text(
+        json.dumps({"client": "Dana", "workflow": "dumbo-workflow", "title": "One", "answers": {"wish": "a"},
+                    "by": "client", "submitted": "2026-01-01T10:00:00"}), encoding="utf-8")
+    second = send(s, folder, "b", who="Jo", card="", title="Two")[1]["project"]
+    elsewhere = folder / "projects" / "20261208-1000-planner-x"
+    elsewhere.mkdir()
+    (elsewhere / "request.json").write_text(json.dumps({"client": "Sam", "workflow": "planner-workflow",
+                                                        "answers": {"wish": "c"}}), encoding="utf-8")
+    assert [(k, p) for k, p, *_ in wait.jobs(folder)] == [("start", first), ("start", second)]
+
+    gate = {"id": "approve_brief", "round": 1, "question": "?", "choices": [{"id": "yes"}, {"id": "no"}]}
+    (folder / "projects" / first / "status.json").write_text(json.dumps({"stage": "brief", "gate": gate}), encoding="utf-8")
+    assert [p for _, p, *_ in wait.jobs(folder)] == [second]  # waiting for the client: nothing to do
+    s.write_decision(folder, first, "approve_brief", "no", "Lower")
+    kind, project, workflow, detail = next(j for j in wait.jobs(folder) if j[1] == first)
+    assert (kind, project, workflow) == ("continue", first, "dumbo-workflow") and '"Lower"' in detail
+
+    status = folder / "projects" / second / "status.json"
+    status.write_text(json.dumps({"stage": "options", "message": "Building option B (2 of 3).", "gate": None}),
+                      encoding="utf-8")
+    assert [k for k, *_ in wait.jobs(folder)] == ["continue"]  # working on it, recently
+    old = status.stat().st_mtime - 600
+    os.utime(status, (old, old))
+    assert [k for k, *_ in wait.jobs(folder)] == ["continue", "resume"]  # stopped: the studio closed mid-way
+
+    out = run(folder, str(PAGE / "wait.py"), "--seconds", "0")
+    assert out.returncode == 0, out.stderr
+    assert f"Next: continue projects/{first}" in out.stdout and "/dumbo-workflow" in out.stdout
+    assert s.studio_state(folder)["open"] and s.studio_state(folder)["project"] == first
+    assert not s.studio_state(folder, clock=time_after_hours(1))["open"]
+
+
+def time_after_hours(hours):
+    import time
+    return time.time() + hours * 3600
+
+
+def test_project_py_writes_status_gates_and_answers_in_the_pages_shape(tmp_path):
+    import json
+    s = serve_module()
+    folder = studio_folder(tmp_path)
+    tool = str(folder / "tools" / "project.py")
+    assert run(folder, tool, "new", "--answer", "wish=Many flats").returncode != 0  # who is it?
+    assert run(folder, tool, "new", "--card", "mayor", "--answer", "wish=x").returncode != 0
+    assert run(folder, tool, "new", "--who", "Jo", "--answer", "wish=x", "--limit", "beauty=3").returncode != 0
+    made = run(folder, tool, "new", "--card", "planner", "--answer", "wish=Keep the park's sun", "--limit", "far=10")
+    assert made.returncode == 0, made.stderr
+    request = json.loads((folder / "projects" / made.stdout.split("Project: ")[1].strip() / "request.json")
+                         .read_text(encoding="utf-8"))
+    assert request["client"].startswith("Sam Okafor") and request["card"] == "planner"
+    assert request["limits"] == {"park_sun": 3, "neighbours_sun": 5, "beyond_plot": 0, "far": 10}
+    made = run(folder, tool, "new", "--card", "developer", "--answer", "wish=Many flats", "--answer", "floors_in_mind=40")
+    assert made.returncode == 0, made.stderr
+    project = made.stdout.split("Project: ")[1].strip()
+    path = folder / "projects" / project
+    request = json.loads((path / "request.json").read_text(encoding="utf-8"))
+    assert request["answers"] == {"wish": "Many flats", "floors_in_mind": 40} and request["by"] == "designer"
+    assert request["workflow"] == "dumbo-workflow" and request["limits"] == {"profit_on_cost": 20, "beyond_plot": 0}
+    assert run(folder, tool, "status", project, "brief", "Writing the brief.").returncode == 0
+    assert run(folder, tool, "status", project, "thinking", "x").returncode != 0
+    assert run(folder, tool, "gate", project, "approve_pack").returncode != 0  # not one of this workflow's gates
+    assert run(folder, tool, "gate", project, "choose_option").returncode != 0  # no options.json yet
+    assert "round 1" in run(folder, tool, "gate", project, "approve_brief").stdout
+    gate = s.open_gate(path)
+    assert gate["choices"][0] == {"id": "yes", "label": "Yes, go ahead"} and gate["comment"]
+    assert "No answer yet" in run(folder, tool, "answer", project, "approve_brief").stdout
+    assert s.write_decision(folder, project, "approve_brief", "no", "Lower")[0] == 201  # the client, on the page
+    assert '"Lower"' in run(folder, tool, "answer", project, "approve_brief").stdout
+    assert "round 2" in run(folder, tool, "gate", project, "approve_brief").stdout
+    assert "No answer yet" in run(folder, tool, "answer", project, "approve_brief").stdout
+    assert run(folder, tool, "decide", project, "approve_brief", "maybe").returncode != 0
+    assert run(folder, tool, "decide", project, "approve_brief", "yes").returncode == 0
+    assert json.loads((path / "decisions" / "approve_brief-2.json").read_text(encoding="utf-8"))["by"] == "designer"
+    (path / "options.json").write_text(json.dumps([{"id": "A", "label": "A: slab"}, {"id": "B"}]), encoding="utf-8")
+    run(folder, tool, "gate", project, "choose_option")
+    assert s.open_gate(path)["choices"] == [{"id": "A", "label": "A: slab"}, {"id": "B", "label": "B"}]
+    assert s.write_decision(folder, project, "choose_option", "B")[0] == 201
+    assert s.project_state(folder, project)["decisions"]["choose_option"]["choice"] == "B"
+
+
+def test_the_workflow_and_the_page_agree_on_the_project_files():
+    contract = (KITS / "workflow" / "projects" / "README.md").read_text(encoding="utf-8")
+    builder = (KITS / "workflow" / ".claude" / "skills" / "workflow-builder" / "SKILL.md").read_text(encoding="utf-8")
+    project = (KITS / "workflow" / "tools" / "project.py").read_text(encoding="utf-8")
+    serve = (PAGE / "serve.py").read_text(encoding="utf-8")
+    page = (PAGE / "page.html").read_text(encoding="utf-8")
+    for name in ("request.json", "status.json", "decisions/", "options.json", "brief.md", "report.md", "pack.pdf",
+                 "images/", "client.json", ".studio.json"):
+        assert name in contract and name in serve, name
+    for name in ("options.json", "brief.md", "report.md", "images/", "client.json", "tools/project.py"):
+        assert name in builder, name
+    for gate in ("approve_brief", "choose_option", "approve_pack"):
+        assert gate in builder and gate in project, gate
+    for function in ("def rounds(", "def open_gate(", "def make_slug("):  # one copy in each kit: the same code
+        assert function in project and function in serve
+        assert project.split(function)[1].split("\n\n\n")[0] == serve.split(function)[1].split("\n\n\n")[0], function
+    assert "choose_option" in page  # the page marks the chosen option
+    for key in ('"results"', '"limit"', '"pass"', '"receipt"', '"images"', '"round"', '"gates"', '"fields"',
+                '"limits"', '"presets"', '"workflow"', '"card"'):
+        assert key in contract, key
+
+
+def test_the_reference_workflow_and_its_client_json_agree():
+    import json
+    import re
+    skill = (REFERENCE / "SKILL.md").read_text(encoding="utf-8")
+    spec = json.loads((REFERENCE / "client.json").read_text(encoding="utf-8"))
+    request = skill.split("## Request")[1].split("\n## ")[0]
+    assert "client" not in spec  # one workflow for every client: who it is comes with the request
+    assert spec["fields"][0]["name"] == "wish"
+    for field in spec["fields"]:
+        assert f"`{field['name']}`" in request, field["name"]
+        assert field["type"] in ("text", "number", "choice")
+        assert field["type"] != "number" or {"min", "max"} <= set(field)
+    opened = set(re.findall(r"project\.py gate <project> (\w+)", skill))
+    assert opened == {g["id"] for g in spec["gates"]} and "approve_brief" in opened
+    measures = skill.split("## Measures")[1].split("\n## ")[0]
+    rows = dict(re.findall(r"^\| `(\w+)` \| `([^`]+)`", measures, re.M))
+    menu = {m["name"]: m for m in spec["limits"]}
+    assert set(rows) == set(menu)
+    for name, tool in rows.items():
+        assert any(KITS.glob(f"*/{tool}")), tool
+        m = menu[name]
+        assert m["rule"] in ("less than", "at most", "at least") and m["min"] < m["max"], name
+    cards = {p.stem: p.read_text(encoding="utf-8") for p in (KITS / "workflow" / "clients").glob("*.md")}
+    assert {p["card"] for p in spec["presets"]} == set(cards)
+    for preset in spec["presets"]:
+        assert preset["who"] and set(preset["limits"]) <= set(menu), preset["card"]
+        for name, value in preset["limits"].items():  # each number is the one on the card
+            assert menu[name]["min"] <= value <= menu[name]["max"]
+            assert re.search(rf"\| (less than|at most|at least|) ?{value}\b", cards[preset["card"]].split("## Their limits")[1]), \
+                (preset["card"], name)
+
+
+def test_the_client_cards_limits_name_real_outputs():
+    import re
+    outputs = set()
+    for contract in KITS.glob("*/tools/*/*.md"):
+        outputs |= set(re.findall(r"`out:(\w+)`", contract.read_text(encoding="utf-8")))
+    for card in (KITS / "workflow" / "clients").glob("*.md"):
+        limits = card.read_text(encoding="utf-8").split("## Their limits")[1]
+        for row in re.findall(r"^\| (.+?) \|", limits, re.M)[2:]:
+            name = re.match(r"`(\w+)`", row)
+            assert (name and name[1] in outputs) or "appraisal.py" in row, (card.name, row)
+
+
+def test_the_dumbo_site_data_is_sane():
+    import json
+    site = json.loads((KITS.parent / "scripts" / "data" / "dumbo.json").read_text(encoding="utf-8"))
+
+    def area(ring):
+        return sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1])) / 2
+
+    def moment(ring, i):  # area x centroid, along x (i = 0) or y (i = 1)
+        return sum((p[i] + q[i]) * (p[0] * q[1] - q[0] * p[1]) for p, q in zip(ring, ring[1:] + ring[:1])) / 6
+
+    plot = site["plot"]
+    assert all(area(r) > 0 for r in plot + site["park"] + site["river"])  # anticlockwise, as daylit needs
+    total = sum(area(r) for r in plot)
+    cx, cy = (sum(moment(r, i) for r in plot) / total for i in (0, 1))
+    assert 1700 < total < 1800 and abs(cx) < 0.5 and abs(cy) < 0.5  # the plot's centre is the origin
+    xs = [x for r in plot for x, _ in r]
+    ys = [y for r in plot for _, y in r]
+    assert 35 < max(xs) - min(xs) < 40 and 64 < max(ys) - min(ys) < 69
+    assert 5000 < sum(area(r) for r in site["park"]) < 10000
+    kinds = [b["kind"] for b in site["buildings"]]
+    assert 4 <= kinds.count("neighbours") <= 12 and all(b["height"] > 0 for b in site["buildings"])
+    assert len(site["river_views"]) == 7
+    sources = (KITS / "dumbo" / "site" / "SOURCES.md").read_text(encoding="utf-8")
+    assert "5zhs-2jue" in sources and "MapPLUTO" in sources and "OpenStreetMap" in sources
+    assert (KITS / "dumbo" / "site" / "dumbo.3dm").exists()
+
+
+def test_a_file_in_two_kits_is_the_same_file():
+    """Copying a second kit must never quietly change a file the first one brought."""
+    seen = {}
+    for path in KITS.glob("*/**/*"):
+        if path.is_file() and "__pycache__" not in path.parts:
+            rel = Path(*path.relative_to(KITS).parts[1:])  # its path inside the kit, as copied into a student's folder
+            data = path.read_bytes()
+            assert seen.setdefault(rel.as_posix(), data) == data, rel
+    assert [p.parent.parent.parent.name for p in KITS.glob("*/tools/tower/tower.gh")] == ["site"]
+
+
+def test_no_kit_holds_a_workflow_students_make_themselves():
+    assert not list(KITS.glob("*/.claude/skills/*-workflow"))
+    assert not list(KITS.glob("*/.claude/skills/*/client.json"))  # /workflow-builder writes it in their folder
+
+
+# Pictures and the site's plan ---------------------------------------------------
+
+SNAPSHOT = KITS / "workflow" / "tools" / "grasshopper" / "snapshot.py"
+
+
+def test_a_snapshot_shows_only_its_option():
+    snap = load(SNAPSHOT, "snapshot")
+    paths = ["Site", "Site::Plot", "Site::River views", "runs", "runs::tower", "runs::tower::A-cautious",
+             "runs::tower::A-cautious::mass", "runs::tower::A-cautious::floors", "runs::tower::B-push-the-garden",
+             "runs::tower::B-push-the-garden::mass", "runs::park_sun", "runs::park_sun::A-cautious",
+             "runs::park_sun::A-cautious::sun_map", "runs::terraces::B-push-the-garden::terraces"]
+    wanted = snap.layers_to_show(paths, "A: cautious")
+    on = {p for p, v in wanted.items() if v}
+    assert on == {"runs", "runs::tower", "runs::tower::A-cautious", "runs::tower::A-cautious::mass",
+                  "runs::tower::A-cautious::floors"}
+    # the measures' layers for the same option are hidden too: the picture is of the tower
+    assert wanted["runs::park_sun::A-cautious::sun_map"] is False
+    assert wanted["runs::tower::B-push-the-garden"] is False
+    assert wanted["Site::River views"] is False
+    assert "Site::Plot" not in wanted and "Site" not in wanted  # the site is left as it is
+
+
+def test_the_snapshot_names_layers_as_the_runner_does():
+    snap = load(SNAPSHOT, "snapshot")
+    runner = load(KITS / "gh" / "tools" / "grasshopper" / "runner.py", "runner")
+    for label in ("A: cautious", "B — push the garden!", "img-dumbo-river", "", "x" * 60):
+        assert snap.safe_name(label) == runner.safe_name(label), label
+
+
+def test_the_site_plan_is_a_picture_the_page_can_show_on_its_own():
+    import xml.etree.ElementTree as ET
+    plan = KITS / "dumbo" / "site" / "plan.svg"
+    text = plan.read_text(encoding="utf-8")
+    ET.fromstring(text)  # well-formed: a browser shows nothing at all otherwise
+    assert "http://" not in text.replace("http://www.w3.org/2000/svg", "") and "https://" not in text
+    assert "var(--" not in text and "data-step" not in text  # styles inside, nothing revealed in steps
+
+
+def test_the_page_serves_the_site_plan_and_nothing_else_from_site(tmp_path):
+    s = serve_module()
+    folder = studio_folder(tmp_path)
+    assert s.studio_info(folder)["site_plan"] is None  # no site yet: the page shows no plan
+    shutil.copytree(KITS / "dumbo", folder, dirs_exist_ok=True)
+    info = s.studio_info(folder)
+    assert info["site_plan"] == "/site/plan.svg"
+    assert info["workflows"][0]["site"]["facts"]  # the reference workflow's caption and facts reach the page
+    site = folder / "site"
+    assert s.served_file(site, ["plan.svg"]) == (site / "plan.svg").resolve()
+    assert s.served_file(site, ["dumbo.3dm"]) is None  # not a picture
+    assert s.served_file(site, ["SOURCES.md"]) is None
+    assert s.served_file(site, ["..", ".claude", "skills", "dumbo-workflow", "client.json"]) is None
+    assert s.served_file(None, ["plan.svg"]) is None

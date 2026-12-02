@@ -267,25 +267,36 @@ def kit_files(names):
     return found
 
 
-def kit_prompt(folders):
+def kit_prompt(folders, replace=()):
     """The copy-prompt. The paths are found on the computer the app runs on, so each student's own app
-    shows their own paths: that's why students copy it from their app, not from the projector."""
+    shows their own paths: that's why students copy it from their app, not from the projector.
+    `replace`: files that are newer versions of course tools the student already has (not their own work)."""
     where = " and ".join(f'"{f}"' for f in folders)
     many = len(folders) > 1
+    newer = ""
+    if replace:
+        names = ", ".join(replace)
+        newer = (f"These are newer versions of course tools, not my own work: {names}. If my copy of one is different, "
+                 f"move mine to old/ with the same sub-folders (old/{replace[0]}), then copy the new one. ")
     return (f'Copy everything inside {"these folders" if many else "this folder"}: {where}, into the folder I have open, '
             f'including the hidden .claude folder. Keep the same sub-folders. '
             f"{'They are' if many else 'It is'} in the course folder on this computer. "
             f"If {'they don' if many else 'it doesn'}'t exist, stop and ask me where I unzipped the course folder. "
-            f'If a file with the same name is already here and identical, skip it; '
+            f"{newer}"
+            f'If {"any other" if replace else "a"} file with the same name is already here and identical, skip it; '
             f'if it is different, tell me and leave mine alone. Then list what you copied.')
 
 
 @app.get("/api/kits/{names}")
-def kit(names: str):
+def kit(names: str, replace: str = ""):
     kits = kit_files(names)
     files = sorted({p.relative_to(folder).as_posix() for folder, ps in kits for p in ps})
+    newer = [r.strip() for r in replace.split(",") if r.strip()]
+    missing = [r for r in newer if r not in files]
+    if missing:
+        raise HTTPException(404, f"Not in the kit: {', '.join(missing)}")
     return {"name": " + ".join(f.name for f, _ in kits), "folder": [str(f) for f, _ in kits], "files": files,
-            "prompt": kit_prompt([f for f, _ in kits]), "zip": f"/kits/{names}.zip"}
+            "prompt": kit_prompt([f for f, _ in kits], newer), "zip": f"/kits/{names}.zip"}
 
 
 @app.get("/kits/{names}.zip")

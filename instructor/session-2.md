@@ -42,7 +42,7 @@ Part 1 builds the smallest possible tool by hand, which also checks every studen
 | # | Slide | Do / say | Watch for |
 |---|---|---|---|
 | 4 | Same shape | Read the table row by row. Land on "what it accepts": the limit moves from code into the slider. | |
-| 5 | Connect Rhino | Everyone asks "What's open in Rhino right now?" in a **new session** in their own folder. Walk the room: the reply must show a Rhino tool call. | No Rhino tools: MCP not connected (setup checklist). Claude starts a second Rhino: fine, use that one. The take-away copy prompt leaves their old `settings.json` alone: expected. |
+| 5 | Connect Rhino | Everyone asks "Use list_slots to find my Rhino, then tell me what's open in it." in a **new session** in their own folder. Walk the room: the reply must show a Rhino tool call. | No Rhino tools: MCP not connected (setup checklist). A second Rhino opens: close the new one, ask Claude to run `list_slots` and use theirs. The take-away copy prompt leaves their old `settings.json` alone: expected. |
 | 6 | Anatomy | Press `→` four times. | |
 | 7 | Build sum | Build it live, one step at a time, and wait for the room after each: place, wire, Edit… the sliders, rename, save. Show where the nickname field is in the right-click menu. | Nicknames without `in:`/`out:`. Saving outside their folder, or not in `tools/sum/`. Sliders left at the default range or as whole numbers. Claude offering to build the definition: stop it. |
 | 8 | Runner | Press `→` five times. Stop on step 3: "the runner refuses what a slider would silently clamp". Show the three lines in the notes on the projector. | |
@@ -73,6 +73,6 @@ Measured with the kits and the reference `daylit` (Rhino 9, London, the site as 
 - **No Rhino tools in Claude.** The MCP server isn't connected to the desktop app (setup checklist). Not fixable in class in a minute: pair them with a neighbour. Slide 9 is where this shows up.
 - **"No module named ladybug…"** on Rhino 9: the Ladybug installer gap (setup checklist). Pair them up for `park_sun`.
 - **Units warning.** The site was imported into a millimetre file. Close it and File › Open `site/site.3dm`.
-- **Two Rhinos.** The MCP started its own. Use that one, or close both and let it start one.
+- **Two Rhinos.** Claude called Rhino before looking for the open one. Close the new, empty one and ask Claude to run `list_slots` and use theirs. The `grasshopper` skill now does this first.
 - **A measure gives 100% sun lost, or empty outputs, with "was given nothing".** An input wasn't given (usually the tower layer name is wrong). The layer is `runs::tower::<label as the runner wrote it>::mass`, e.g. `A-quiet-slab`.
 - **Permission prompts on every run.** `run_python` asks each time by design. Students may choose "allow for this session" during Part 3; say what that means (any script, not only the runner).

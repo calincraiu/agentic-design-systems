@@ -326,6 +326,14 @@ details.behind pre { margin: 6px 0 0; font-size: 0.8em; max-height: 320px; }
 .contact figure { margin: 0; background: #fff; overflow: hidden; }
 .contact img { display: block; width: 100%; aspect-ratio: 1.28; object-fit: cover; object-position: 54% 55%; transform: scale(1.3); transform-origin: 54% 55%; }
 .contact figcaption { position: relative; z-index: 1; padding: 4px 8px; background: var(--paper); font-family: var(--mono); font-size: 0.7em; color: var(--muted); }
+/* Pictures (from Rhino or a browser) in a hero or a section map: unzoomed, side by side, filling the space */
+:is(.hero, .map) .contact { width: 100%; height: 100%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+:is(.hero, .map) .contact figure { display: flex; flex-direction: column; min-height: 0; }
+:is(.hero, .map) .contact img { flex: 1; min-height: 0; height: 100%; aspect-ratio: auto; transform: none; object-fit: cover; object-position: 50% 30%; }
+:is(.hero, .map) .contact figcaption { min-height: 3.4em; }  /* same height, wrapped or not: the pictures line up */
+:is(.hero, .map) .contact figure:only-child img { object-fit: contain; background: var(--paper); }
+:is(.hero, .map) .contact figure:only-child figcaption { display: none; }
+:is(.hero, .map) .contact:has(figure:only-child) { background: none; border: 0; align-content: center; }
 
 /* Figure helpers (used by slides/figures/*.svg) */
 .fig .dash { stroke-dasharray: 8 6; }
@@ -406,3 +414,39 @@ details.behind pre { margin: 6px 0 0; font-size: 0.8em; max-height: 320px; }
 .keys-grid kbd { min-width: 3.2em; text-align: center; background: var(--paper); }
 .home-foot { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
 @media (max-width: 860px) { .hero-band { grid-template-columns: 1fr; min-height: 0; } .hero-art .hero { height: 220px; } }
+
+/* clients: one tower, three clients' verdicts (Session 3) */
+.clients-w { padding: 14px 16px; }
+.clients { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.clients .view img { display: block; width: 100%; max-height: 44vh; aspect-ratio: 1200 / 680; object-fit: cover; border: 1px solid var(--line); background: #9aa3ad; }
+.clients .controls { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; margin: 12px 0 4px; }
+.clients .controls output { font-size: 1.35em; font-weight: 600; font-family: var(--sans); white-space: nowrap; }
+.clients .controls input[type=range] { width: 100%; accent-color: var(--accent); }
+.clients .controls label { grid-column: 1 / -1; margin: 0; }
+.clients .facts { margin: 4px 0 0; font-family: var(--mono); font-size: 0.85em; color: var(--muted); }
+.clients .verdicts { display: grid; gap: 10px; }
+.clients .client { border: 1px solid var(--line); border-left: 6px solid var(--c); padding: 8px 12px 6px; background: var(--paper); }
+.clients .c-accent { --c: var(--accent); } .clients .c-blue { --c: var(--blue); } .clients .c-pass { --c: var(--pass); }
+.clients .who { display: flex; gap: 10px; align-items: baseline; }
+.clients .who strong { color: var(--c); font-size: 1.1em; }
+.clients .who span { color: var(--muted); font-size: 0.85em; }
+.clients .say { margin: 2px 0 4px; font-weight: 600; }
+.clients .say.pass { color: var(--pass); } .clients .say.fail { color: var(--fail); }
+.clients table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+.clients td { padding: 1px 6px 1px 0; border: 0; }
+.clients td.lim { color: var(--muted); }
+.clients td.mark { text-align: right; font-family: var(--mono); font-weight: 600; }
+.clients tr.ok .mark { color: var(--pass); } .clients tr.no .mark { color: var(--fail); }
+.clients .reveal { margin-top: 10px; width: 100%; }
+.clients-w.guessing .client .say, .clients-w.guessing .client td.mark { filter: blur(7px); opacity: 0.5; }
+.clients-w.guessing .client tr { color: var(--muted); }
+@media (max-width: 860px) { .clients { grid-template-columns: 1fr; } }
+
+/* class="shot": one real screenshot on a stage slide, cropped to the client page's main column (the gate and the
+   option cards): x 270-1260, y 330-1100 of client-page-options.png (1280 px wide). Plain CSS, so every browser crops it. */
+.shot .contact { display: block; width: min(100%, calc(64vh * 990 / 770)); margin: 0 auto; background: none; border: 0; }
+.shot .contact figure { position: relative; overflow: hidden; aspect-ratio: 990 / 770; background: #f2f3f5;
+  border: 1px solid var(--line); box-shadow: 8px 8px 0 var(--accent-soft); }
+.shot .contact img { position: absolute; left: -27.27%; top: -42.86%; width: 129.29%; height: auto; max-width: none;
+  aspect-ratio: auto; transform: none; object-fit: fill; }
+.shot .contact figcaption { display: none; }

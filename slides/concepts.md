@@ -68,7 +68,19 @@ When a rule really matters, make it a hard one, and check the receipt.
 > Here: the file the tower-designer skill writes in `briefs/`.
 
 **Workflow.** The sequence of steps, decisions and checkpoints that connects everything. It can live inside a skill, in code or in your head.
-> Here: the steps in the tower-designer skill: you describe → the agent asks → *you answer* → the tool builds and checks three → report, and you choose.
+> Here: the steps in the tower-designer skill: you describe → the agent asks → *you answer* → the tool builds and checks three → report, and you choose. In Session 3, your studio's workflow skill (`dumbo-workflow`), made with `/workflow-builder`, written once and run for any client.
+
+**Gate.** A point in a workflow where the work stops until a person decides. Everything between two gates is the agent's to do; where the gates go is a design decision.
+> Here: `approve_brief` ("Did we understand you?") and `choose_option` ("Which one?") in a Session 3 workflow.
+
+**Hand-off.** The file one step leaves for the next. Steps don't remember each other: they read what the last one wrote, so you can open any file and see where the work stands.
+> Here: `request.json` → `brief.md` → `options.json` → `report.md`, in a project's folder in `projects/`.
+
+**Client page.** A small website on your own computer where a client asks for a design and answers the gates, without ever seeing Claude. It reads and writes the same project folder as the workflow; the two never talk directly.
+> Here: `tools/client_page/`, from the `client-page` kit, at `127.0.0.1:8790`.
+
+**Studio.** A Claude session that runs your workflow each time the client acts on the page. You open it once with `/client-page`; then nobody types in the chat.
+> Here: the session that loops on `tools/client_page/wait.py`.
 
 **Metric.** A number the tool measures, so that "better" can be argued rather than asserted. The list of metrics decides what the system is able to notice.
 > Here: the `METRICS` list in `tools/tower/tower.py`. Look for what's missing from it.

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 540" role="img" aria-label="How the files you wrote become the page the client sees. A contract's input, in:floors from 1 to 80 whole, becomes a form field that only accepts 1 to 80. A workflow's gate, approve_brief, where the skill stops, becomes a question with two buttons: yes, go ahead, and no, change it. The project folder, with options.json, the pictures and the report, becomes the page's three option cards, each with its picture and PASS or FAIL against the client's limits">
+  <defs>
+    <marker id="fm-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+    <clipPath id="fm-a"><rect x="604" y="331" width="186" height="111"/></clipPath>
+    <clipPath id="fm-b"><rect x="800" y="331" width="186" height="111"/></clipPath>
+    <clipPath id="fm-c"><rect x="996" y="331" width="186" height="111"/></clipPath>
+  </defs>
+  <text class="label" x="20" y="28">what you wrote</text>
+  <text class="label" x="604" y="28">what the client sees</text>
+  <!-- the page's own frame, behind the right column -->
+  <rect x="590" y="40" width="606" height="496" rx="10" style="fill:#f2f3f5;stroke:var(--line)"/>
+
+  <!-- 1 · a contract's input → a form field -->
+  <g data-step="1">
+    <rect class="hair" x="20" y="50" width="460" height="96"/>
+    <text x="36" y="84">tower.md · the contract</text>
+    <text class="small" x="36" y="116">in:floors · 1 to 80, whole</text>
+    <line class="ink" x1="486" y1="98" x2="596" y2="98" marker-end="url(#fm-ink)"/>
+    <rect x="604" y="52" width="578" height="96" rx="8" style="fill:#fff;stroke:#dde1e5"/>
+    <text x="622" y="82" style="font-family:var(--sans);font-size:17px;font-weight:600;fill:#1c2126">How many floors do you have in mind?</text>
+    <rect x="622" y="96" width="130" height="38" rx="6" style="fill:#fff;stroke:#c4cad0"/>
+    <text x="638" y="122" style="font-family:var(--sans);fill:#1c2126">40</text>
+    <text x="768" y="122" style="font-family:var(--sans);font-size:15px;fill:#6b7480">from 1 to 80</text>
+  </g>
+
+  <!-- 2 · a gate → a question with buttons -->
+  <g data-step="2">
+    <rect class="hair" x="20" y="172" width="460" height="130"/>
+    <text x="36" y="206">the workflow · a gate</text>
+    <text class="small" x="36" y="238">approve_brief → stop</text>
+    <text class="small" x="36" y="266">status.json says what it asks</text>
+    <line class="ink" x1="486" y1="236" x2="596" y2="236" marker-end="url(#fm-ink)"/>
+    <rect x="604" y="172" width="578" height="130" rx="8" style="fill:#fff8ee;stroke:#a86a10;stroke-width:2"/>
+    <text x="622" y="200" style="font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:0.08em;fill:#a86a10">YOUR ANSWER, PLEASE</text>
+    <text x="622" y="230" style="font-family:var(--sans);font-size:17px;font-weight:600;fill:#1c2126">Has the brief understood you?</text>
+    <rect x="622" y="248" width="150" height="38" rx="6" style="fill:#2e5e4e"/>
+    <text x="697" y="273" text-anchor="middle" style="font-family:var(--sans);font-size:15px;fill:#fff">Yes, go ahead</text>
+    <rect x="786" y="248" width="140" height="38" rx="6" style="fill:#fff;stroke:#2e5e4e"/>
+    <text x="856" y="273" text-anchor="middle" style="font-family:var(--sans);font-size:15px;fill:#2e5e4e">No, change it</text>
+    <text x="944" y="273" style="font-family:var(--sans);font-size:14px;fill:#6b7480">→ decisions/</text>
+  </g>
+
+  <!-- 3 · the project folder → the option cards -->
+  <g data-step="3">
+    <rect class="hair" x="20" y="330" width="460" height="190"/>
+    <text x="36" y="366">projects/&lt;project&gt;/</text>
+    <text class="small" x="36" y="398">options.json · images/</text>
+    <text class="small" x="36" y="426">brief.md · report.md</text>
+    <text class="small" x="36" y="490">every number from a receipt</text>
+    <line class="ink" x1="486" y1="420" x2="596" y2="420" marker-end="url(#fm-ink)"/>
+    <g style="font-family:var(--sans)">
+      <rect x="604" y="330" width="186" height="190" rx="8" style="fill:#fff;stroke:#dde1e5"/>
+      <image href="/static/img/floors-20.png" x="604" y="330" width="186" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#fm-a)"/>
+      <circle cx="624" cy="364" r="12" style="fill:#d2683a"/><text x="624" y="369" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">A</text>
+      <text x="616" y="468" style="font-size:15px;font-weight:600;fill:#1c2126">A: quiet slab</text>
+      <rect x="616" y="482" width="100" height="24" rx="12" style="fill:#fbe3e0"/><text x="666" y="499" text-anchor="middle" style="font-size:13px;fill:#b3261e">✗ profit</text>
+
+      <rect x="800" y="330" width="186" height="190" rx="8" style="fill:#fff;stroke:#dde1e5"/>
+      <image href="/static/img/developer-40-floors-on-a-podium.png" x="800" y="330" width="186" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#fm-b)"/>
+      <circle cx="820" cy="364" r="12" style="fill:#d2683a"/><text x="820" y="369" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">B</text>
+      <text x="812" y="468" style="font-size:15px;font-weight:600;fill:#1c2126">B: river landmark</text>
+      <rect x="812" y="482" width="100" height="24" rx="12" style="fill:#e0f0e6"/><text x="862" y="499" text-anchor="middle" style="font-size:13px;fill:#2f7d4f">✓ profit</text>
+
+      <rect x="996" y="330" width="186" height="190" rx="8" style="fill:#fff;stroke:#dde1e5"/>
+      <image href="/static/img/neighbours-16-floors-on-a-podium.png" x="996" y="330" width="186" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#fm-c)"/>
+      <circle cx="1016" cy="364" r="12" style="fill:#d2683a"/><text x="1016" y="369" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:700">C</text>
+      <text x="1008" y="468" style="font-size:15px;font-weight:600;fill:#1c2126">C: stepped terraces</text>
+      <rect x="1008" y="482" width="100" height="24" rx="12" style="fill:#e0f0e6"/><text x="1058" y="499" text-anchor="middle" style="font-size:13px;fill:#2f7d4f">✓ profit</text>
+    </g>
+  </g>
+</svg>

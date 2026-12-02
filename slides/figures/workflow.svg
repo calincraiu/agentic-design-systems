@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-label="A workflow for a client, left to right. Steps: the request, the brief, three options built with the tower tool and photographed, the measures with PASS or FAIL, and the report. Under each step, the file it leaves for the next one: request.json, brief.md, runs and images, options.json, report.md. Between them, two gates where the work stops until the client decides: did we understand you, approving the brief; and which one, choosing an option. Each gate leaves a decision file">
+  <defs>
+    <marker id="wf-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+  </defs>
+
+  <!-- 1 · the steps, each a tool or a skill, in order -->
+  <g data-step="1">
+    <text class="label" x="20" y="110">steps</text>
+    <rect class="hair" x="20" y="130" width="150" height="86"/>
+    <text x="36" y="166">request</text>
+    <text class="small" x="36" y="194">their words</text>
+    <rect class="box-blue" x="185" y="130" width="150" height="86"/>
+    <text x="201" y="166">brief</text>
+    <text class="small" x="201" y="194">how we read</text>
+    <rect class="box-blue" x="515" y="130" width="150" height="86"/>
+    <text x="531" y="166">3 options</text>
+    <text class="small" x="531" y="194">tower, photos</text>
+    <rect class="box-blue" x="680" y="130" width="150" height="86"/>
+    <text x="696" y="166">measure</text>
+    <text class="small" x="696" y="194">PASS / FAIL</text>
+    <rect class="box-blue" x="1010" y="130" width="170" height="86"/>
+    <text x="1026" y="166">report</text>
+    <text class="small" x="1026" y="194">for the client</text>
+    <line class="ink" x1="171" y1="173" x2="181" y2="173" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="336" y1="173" x2="346" y2="173" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="501" y1="173" x2="511" y2="173" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="666" y1="173" x2="676" y2="173" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="831" y1="173" x2="841" y2="173" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="996" y1="173" x2="1006" y2="173" marker-end="url(#wf-ink)"/>
+  </g>
+
+  <!-- 2 · the hand-offs: each step leaves a file the next one reads -->
+  <g data-step="2">
+    <text class="label" x="20" y="350">hand-offs: the file each step leaves</text>
+    <g>
+      <line class="dash" x1="95" y1="220" x2="95" y2="290" style="stroke:var(--muted)"/>
+      <line class="dash" x1="260" y1="220" x2="260" y2="290" style="stroke:var(--muted)"/>
+      <line class="dash" x1="590" y1="220" x2="590" y2="290" style="stroke:var(--muted)"/>
+      <line class="dash" x1="755" y1="220" x2="755" y2="290" style="stroke:var(--muted)"/>
+      <line class="dash" x1="1095" y1="220" x2="1095" y2="290" style="stroke:var(--muted)"/>
+    </g>
+    <g class="small">
+      <path class="hair" d="M36 292 H144 L154 302 V326 H36 Z"/><text class="small" x="95" y="316" text-anchor="middle" style="font-size:14px">request.json</text>
+      <path class="hair" d="M218 292 H292 L302 302 V326 H218 Z"/><text class="small" x="260" y="316" text-anchor="middle" style="font-size:14px">brief.md</text>
+      <path class="hair" d="M520 292 H650 L660 302 V326 H520 Z"/><text class="small" x="590" y="316" text-anchor="middle" style="font-size:14px">runs/, images/</text>
+      <path class="hair" d="M690 292 H810 L820 302 V326 H690 Z"/><text class="small" x="755" y="316" text-anchor="middle" style="font-size:14px">options.json</text>
+      <path class="hair" d="M1050 292 H1130 L1140 302 V326 H1050 Z"/><text class="small" x="1095" y="316" text-anchor="middle" style="font-size:14px">report.md</text>
+    </g>
+  </g>
+
+  <!-- 3 · the gates: the work stops until the client decides -->
+  <g data-step="3">
+    <!-- the client's questions, above the gates -->
+    <path class="paper" d="M330 20 H520 V70 H440 L425 88 L410 70 H330 Z"/>
+    <text class="body" x="425" y="52" text-anchor="middle" style="font-style:italic">“Did we get you?”</text>
+    <path class="paper" d="M825 20 H1015 V70 H935 L920 88 L905 70 H825 Z"/>
+    <text class="body" x="920" y="52" text-anchor="middle" style="font-style:italic">“Which one?”</text>
+    <!-- the gates: stop signs -->
+    <polygon points="390,104 460,104 500,144 500,202 460,242 390,242 350,202 350,144" style="fill:var(--fail);stroke:var(--fail)"/>
+    <text x="425" y="168" text-anchor="middle" style="fill:#fff;font-weight:600;letter-spacing:0.08em">STOP</text>
+    <text x="425" y="194" text-anchor="middle" style="fill:#fff;font-size:15px">approve brief</text>
+    <polygon points="885,104 955,104 995,144 995,202 955,242 885,242 845,202 845,144" style="fill:var(--fail);stroke:var(--fail)"/>
+    <text x="920" y="168" text-anchor="middle" style="fill:#fff;font-weight:600;letter-spacing:0.08em">STOP</text>
+    <text x="920" y="194" text-anchor="middle" style="fill:#fff;font-size:15px">choose option</text>
+    <line class="dash" x1="425" y1="246" x2="425" y2="290" style="stroke:var(--muted)"/>
+    <line class="dash" x1="920" y1="246" x2="920" y2="290" style="stroke:var(--muted)"/>
+    <path class="hair" d="M364 292 H476 L486 302 V326 H364 Z" style="stroke:var(--fail)"/><text class="small" x="425" y="316" text-anchor="middle" style="font-size:14px">decisions/</text>
+    <path class="hair" d="M859 292 H971 L981 302 V326 H859 Z" style="stroke:var(--fail)"/><text class="small" x="920" y="316" text-anchor="middle" style="font-size:14px">decisions/</text>
+  </g>
+
+  <!-- 4 · what makes it a workflow -->
+  <g data-step="4">
+    <line class="ink" x1="20" y1="374" x2="1180" y2="374" style="stroke-width:1"/>
+    <text x="20" y="414"><tspan style="fill:var(--blue)">Steps</tspan>: a tool or a skill each.  Hand-offs: files.  <tspan style="fill:var(--fail)">Gates</tspan>: a person decides.</text>
+    <text class="small" x="20" y="448">Written once, in a skill. The same process for every request, and every number traceable to a receipt.</text>
+  </g>
+</svg>

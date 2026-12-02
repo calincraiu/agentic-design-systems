@@ -3,6 +3,15 @@
 Nothing here is planned in detail yet.
 
 - **Session 2 is built** (`slides/session-2/`, `instructor/session-2.md`), reworked on 2026-11-22 into one chain built link by link. Students build `sum.gh` by hand (the first Grasshopper tool, and the in-class setup check). The same runner then drives the tower on the real site and `park_sun` on its layer. Students build a measure, `daylit`, and write `tower-check`, a skill with their measures and limits, which `tower-in-rhino` uses to judge its variants. Kits: `gh`, `site`, `measures`, and `sum` (the reference copy). The challenge, scoreboard and Goodhart were dropped (see below). The Grasshopper bridge at `gh-bridge-v0` was not used: the runner replaced it.
+- **Session 3 is built** (`slides/session-3/`, `instructor/session-3.md`), on 2026-12-02:
+  - **The site:** a real one, DUMBO in Brooklyn (`kits/dumbo`, from NYC Open Data via `scripts/make_site_nyc.py`).
+  - **The tower:** gained `corners`, `rotation`, `podium_floors`, `fit` and `setback`, plus the outputs `far`, `plot_m2`, `podium_m2` and `clipped_m2`.
+  - **The workflow:** students build their studio's one workflow with `/workflow-builder` (`kits/workflow`), for any client, and try it on a card. The live demo builds it starting from the developer's card, including `appraisal.py` with `/tool-builder`.
+  - **The page:** students put a page in front of it with `/client-page` (`kits/client-page`). The page writes request and decision files; the same session becomes a studio that waits (`wait.py`) and runs the client's workflow whenever they act, so nobody types in the chat. The contract between the two sides is `kits/workflow/projects/README.md`.
+  - **Left for Session 4** (not planned yet):
+    - the page starting the workflow by itself ("who answers the permission prompts?")
+    - students' own studio workflows from their Session 2 take-home contracts
+    - Goodhart, which suits the three clients' conflicting limits
 - **Session 3 seeds from Session 2:** the take-home is a *contract* for a tool from the student's own studio project, with one line on which skill would run it and what it would feed. Building some of those, and wiring several together, is the natural next step towards the **workflow** rung of the ladder: students know the convention (`in:`/`out:`, a contract beside the `.gh`, a row for a skill) and have built `sum` and `daylit`. `terraces` has a known blind side worth fixing: it doesn't measure depth, so a 17 cm ring counts as terrace.
 - **Tool Exchange** (parked idea): pairs swap measures, and the other pair's agent must use one from its contract alone.
 - **The tower tool's linear taper** can't make stepped setbacks, so real terraces only come from leaning. Wanting setbacks is a reason to change the *tool* (a new `tower.gh` parameter), which suits a "change the engine" exercise.

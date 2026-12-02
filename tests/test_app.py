@@ -1,4 +1,5 @@
 import io
+import re
 import zipfile
 
 import pytest
@@ -100,6 +101,20 @@ def test_two_kits_share_one_prompt_and_one_zip(client):
     assert client.get("/api/kits/add,nope").status_code == 404
 
 
+def test_a_newer_course_tool_is_swapped_in_and_the_old_one_kept(client):
+    plain = client.get("/api/kits/site").json()["prompt"]
+    assert "newer versions" not in plain and "leave mine alone" in plain
+    k = client.get("/api/kits/gh,measures,site,dumbo?replace=tools/tower/tower.gh,tools/tower/tower.md").json()
+    assert "newer versions of course tools" in k["prompt"] and "tools/tower/tower.gh, tools/tower/tower.md" in k["prompt"]
+    assert {"tools/grasshopper/runner.py", "tools/park_sun/park_sun.gh", "site/dumbo.3dm"} <= set(k["files"])
+    assert "old/tools/tower/tower.gh" in k["prompt"] and "leave mine alone" in k["prompt"]
+    assert client.get("/api/kits/site?replace=tools/nope.gh").status_code == 404
+    for deck in main.decks():
+        for s in main.deck_slides(deck):
+            for kits, replace in re.findall(r'data-kit="([^"]+)" data-replace="([^"]+)"', s["text"]):
+                assert client.get(f"/api/kits/{kits}?replace={replace}").status_code == 200, (s["file"], replace)
+
+
 # The look of the deck: layouts, notes, figures and the live preview ---------------------------------------
 
 
@@ -114,7 +129,7 @@ def test_slide_header_and_notes_are_split_out():
 
 
 def test_every_slide_declares_a_known_layout_and_place():
-    assert {"session-1", "session-2"} <= set(main.decks())
+    assert {"session-1", "session-2", "session-3"} <= set(main.decks())
     for deck in main.decks():
         for s in main.deck_slides(deck):
             assert s["text"].lstrip().startswith("<!-- layout:"), (deck, s["file"])
@@ -213,3 +228,36 @@ def test_task_slides_show_time_and_pairs_badges_but_not_the_chip_twice(client):
     assert 'class="badge">in pairs' in html and html.count('class="chip where-') == 1   # only in the title block
     assert html.count("badge") >= 2
 
+
+
+def test_clients_widget_data_matches_the_cards_and_the_tools():
+    """Session 3's "Which tower is right?": the limits are the cards' own, every row has its picture, and the money
+    is what appraisal.py says for that floor area (the sun numbers come from Rhino; see make_dumbo_images.py)."""
+    import json
+    import subprocess
+    import sys
+    data = json.loads((main.ROOT / "app" / "static" / "data" / "dumbo-towers.json").read_text(encoding="utf-8"))
+    metric_of = {"park_sun": "park_sun_lost", "neighbours_sun": "neighbours_sun_lost", "largest_terrace_m2":
+                 "largest_terrace_m2", "beyond_plot_m": "beyond_plot_m", "far": "far", "appraisal.py": "profit_on_cost"}
+    op_of = {"less than": "<", "at most": "<=", "at least": ">=", "": "<="}
+    cards = main.ROOT / "kits" / "workflow" / "clients"
+    assert {c["id"] for c in data["clients"]} == {p.stem for p in cards.glob("*.md")}
+    for client in data["clients"]:
+        table = (cards / f"{client['id']}.md").read_text(encoding="utf-8").split("## Their limits")[1]
+        want = set()
+        for what, limit in re.findall(r"^\| (.+?) \| (.+?) \|", table, re.M)[1:]:  # after the header row
+            metric = next(m for key, m in metric_of.items() if key in what)
+            rule, value = re.match(r"(less than|at most|at least|)\s*([\d.]+)", limit).groups()
+            want.add((metric, op_of[rule], float(value)))
+        assert {(l["metric"], l["op"], float(l["value"])) for l in client["limits"]} == want, client["id"]
+    rows = data["rows"]
+    assert len({(r["floors"], r["podium_floors"]) for r in rows}) == len(rows)
+    floors, podiums = {r["floors"] for r in rows}, {r["podium_floors"] for r in rows}
+    assert len(rows) == len(floors) * len(podiums)  # a full grid: every slider position has a tower
+    for r in rows:
+        assert (main.ROOT / "app" / "static" / "img" / f"{r['image']}.png").is_file(), r["image"]
+        assert all(l["metric"] in r for c in data["clients"] for l in c["limits"])
+    for r in rows[::5]:
+        out = subprocess.run([sys.executable, str(main.ROOT / "kits" / "workflow" / "tools" / "appraisal.py"),
+                              "--gfa", str(r["gfa_m2"])], capture_output=True, text=True, check=True).stdout
+        assert float(re.search(r"Profit on cost: (-?[\d.]+)", out)[1]) == r["profit_on_cost"], r["image"]

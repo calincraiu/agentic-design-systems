@@ -1,0 +1,341 @@
+{
+ "about": "A 17 x 24 m tower lined up with Plymouth Street on the DUMBO plot, built with the tower tool, measured with park_sun, neighbours_sun (New York's sun) and terraces, and priced with appraisal.py, all in Rhino with the kits' own tools.",
+ "tower": {
+  "plot": "layer:Site::Plot",
+  "rotation": -3,
+  "width": 17,
+  "depth": 24
+ },
+ "clients": [
+  {
+   "id": "developer",
+   "name": "The developer",
+   "who": "Dana Reyes",
+   "colour": "accent",
+   "limits": [
+    {
+     "what": "profit on cost",
+     "metric": "profit_on_cost",
+     "op": ">=",
+     "value": 20,
+     "unit": "%"
+    },
+    {
+     "what": "inside the plot",
+     "metric": "beyond_plot_m",
+     "op": "<=",
+     "value": 0,
+     "unit": "m"
+    }
+   ]
+  },
+  {
+   "id": "planner",
+   "name": "The planner",
+   "who": "Sam Okafor",
+   "colour": "blue",
+   "limits": [
+    {
+     "what": "park sun lost",
+     "metric": "park_sun_lost",
+     "op": "<",
+     "value": 3,
+     "unit": "%"
+    },
+    {
+     "what": "neighbours' sun lost",
+     "metric": "neighbours_sun_lost",
+     "op": "<",
+     "value": 5,
+     "unit": "%"
+    },
+    {
+     "what": "inside the plot",
+     "metric": "beyond_plot_m",
+     "op": "<=",
+     "value": 0,
+     "unit": "m"
+    },
+    {
+     "what": "floor area ratio",
+     "metric": "far",
+     "op": "<=",
+     "value": 12,
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "id": "community",
+   "name": "The neighbours",
+   "who": "Ana Lindqvist",
+   "colour": "pass",
+   "limits": [
+    {
+     "what": "park sun lost",
+     "metric": "park_sun_lost",
+     "op": "<",
+     "value": 2,
+     "unit": "%"
+    },
+    {
+     "what": "their own sun lost",
+     "metric": "neighbours_sun_lost",
+     "op": "<",
+     "value": 3,
+     "unit": "%"
+    },
+    {
+     "what": "public roof garden",
+     "metric": "largest_terrace_m2",
+     "op": ">=",
+     "value": 200,
+     "unit": "m²"
+    },
+    {
+     "what": "inside the plot",
+     "metric": "beyond_plot_m",
+     "op": "<=",
+     "value": 0,
+     "unit": "m"
+    }
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "floors": 8,
+   "podium_floors": 0,
+   "image": "floors-08",
+   "gfa_m2": 3264.0,
+   "height_m": 28.0,
+   "far": 1.86,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 0.0,
+   "neighbours_sun_lost": 0.7,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": -33.0
+  },
+  {
+   "floors": 12,
+   "podium_floors": 0,
+   "image": "floors-12",
+   "gfa_m2": 4896.0,
+   "height_m": 42.0,
+   "far": 2.79,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 0.49,
+   "neighbours_sun_lost": 1.36,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": -13.3
+  },
+  {
+   "floors": 16,
+   "podium_floors": 0,
+   "image": "floors-16",
+   "gfa_m2": 6528.0,
+   "height_m": 56.0,
+   "far": 3.72,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 1.14,
+   "neighbours_sun_lost": 2.1,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": 1.5
+  },
+  {
+   "floors": 20,
+   "podium_floors": 0,
+   "image": "floors-20",
+   "gfa_m2": 8160.0,
+   "height_m": 70.0,
+   "far": 4.65,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 1.74,
+   "neighbours_sun_lost": 2.94,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": 13.2
+  },
+  {
+   "floors": 24,
+   "podium_floors": 0,
+   "image": "floors-24",
+   "gfa_m2": 9792.0,
+   "height_m": 84.0,
+   "far": 5.58,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 2.28,
+   "neighbours_sun_lost": 4.14,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": 22.6
+  },
+  {
+   "floors": 28,
+   "podium_floors": 0,
+   "image": "floors-28",
+   "gfa_m2": 11424.0,
+   "height_m": 98.0,
+   "far": 6.51,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 2.83,
+   "neighbours_sun_lost": 5.23,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": 30.3
+  },
+  {
+   "floors": 32,
+   "podium_floors": 0,
+   "image": "floors-32",
+   "gfa_m2": 13056.0,
+   "height_m": 112.0,
+   "far": 7.43,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 3.36,
+   "neighbours_sun_lost": 5.67,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": 36.7
+  },
+  {
+   "floors": 36,
+   "podium_floors": 0,
+   "image": "floors-36",
+   "gfa_m2": 14688.0,
+   "height_m": 126.0,
+   "far": 8.36,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 3.9,
+   "neighbours_sun_lost": 5.79,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": 42.2
+  },
+  {
+   "floors": 40,
+   "podium_floors": 0,
+   "image": "floors-40",
+   "gfa_m2": 16320.0,
+   "height_m": 140.0,
+   "far": 9.29,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 4.35,
+   "neighbours_sun_lost": 5.79,
+   "largest_terrace_m2": 0.0,
+   "profit_on_cost": 46.9
+  },
+  {
+   "floors": 8,
+   "podium_floors": 2,
+   "image": "floors-08-podium",
+   "gfa_m2": 6776.2,
+   "height_m": 35.0,
+   "far": 3.86,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 0.01,
+   "neighbours_sun_lost": 1.25,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 3.5
+  },
+  {
+   "floors": 12,
+   "podium_floors": 2,
+   "image": "floors-12-podium",
+   "gfa_m2": 8408.2,
+   "height_m": 49.0,
+   "far": 4.79,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 0.83,
+   "neighbours_sun_lost": 1.96,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 14.7
+  },
+  {
+   "floors": 16,
+   "podium_floors": 2,
+   "image": "floors-16-podium",
+   "gfa_m2": 10040.2,
+   "height_m": 63.0,
+   "far": 5.72,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 1.45,
+   "neighbours_sun_lost": 2.77,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 23.8
+  },
+  {
+   "floors": 20,
+   "podium_floors": 2,
+   "image": "floors-20-podium",
+   "gfa_m2": 11672.2,
+   "height_m": 77.0,
+   "far": 6.65,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 2.02,
+   "neighbours_sun_lost": 3.6,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 31.3
+  },
+  {
+   "floors": 24,
+   "podium_floors": 2,
+   "image": "floors-24-podium",
+   "gfa_m2": 13304.2,
+   "height_m": 91.0,
+   "far": 7.58,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 2.55,
+   "neighbours_sun_lost": 5.04,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 37.6
+  },
+  {
+   "floors": 28,
+   "podium_floors": 2,
+   "image": "floors-28-podium",
+   "gfa_m2": 14936.2,
+   "height_m": 105.0,
+   "far": 8.51,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 3.09,
+   "neighbours_sun_lost": 5.77,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 43.0
+  },
+  {
+   "floors": 32,
+   "podium_floors": 2,
+   "image": "floors-32-podium",
+   "gfa_m2": 16568.2,
+   "height_m": 119.0,
+   "far": 9.43,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 3.65,
+   "neighbours_sun_lost": 6.0,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 47.6
+  },
+  {
+   "floors": 36,
+   "podium_floors": 2,
+   "image": "floors-36-podium",
+   "gfa_m2": 18200.2,
+   "height_m": 133.0,
+   "far": 10.36,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 4.13,
+   "neighbours_sun_lost": 6.04,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 51.6
+  },
+  {
+   "floors": 40,
+   "podium_floors": 2,
+   "image": "floors-40-podium",
+   "gfa_m2": 19832.2,
+   "height_m": 147.0,
+   "far": 11.29,
+   "beyond_plot_m": 0.0,
+   "park_sun_lost": 4.53,
+   "neighbours_sun_lost": 6.04,
+   "largest_terrace_m2": 1348.1,
+   "profit_on_cost": 55.1
+  }
+ ]
+}

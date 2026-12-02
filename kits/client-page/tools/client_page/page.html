@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design studies</title>
+<!--
+  The client page. Served by serve.py. The request form comes from the studio's workflow's client.json, and the
+  cards in clients/ are quick starts; the site's plan is site/plan.svg; everything else is read from
+  projects/<project>/ (see projects/README.md). Change anything here: ask Claude to "change the client page so...".
+-->
+<style>
+  :root {
+    --ink: #1d1f22; --muted: #6a6f76; --line: #e1e3e6; --paper: #ffffff; --wash: #f3f4f5;
+    --accent: #2f5d50; --accent-soft: #e6efeb; --accent-ink: #ffffff; --option: #d67040;
+    --pass: #2e7d4f; --pass-soft: #e3f2e8; --fail: #b3412f; --fail-soft: #f8e4e0; --wait: #a66a00; --wait-soft: #fff3dc;
+    --radius: 10px; --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 var(--font); color: var(--ink); background: var(--wash); }
+  a { color: var(--accent); }
+  header { padding: 18px 32px; background: var(--paper); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+  header h1 a { color: inherit; text-decoration: none; }
+  .studio { font-size: 13px; color: var(--muted); white-space: nowrap; padding: 4px 12px; border: 1px solid var(--line); border-radius: 99px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c4c7cc; margin-right: 7px; vertical-align: 1px; }
+  .dot.on { background: var(--pass); } .dot.busy { background: var(--wait); }
+
+  .layout { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 66px); }
+  nav { border-right: 1px solid var(--line); background: var(--paper); padding: 16px 14px; }
+  nav button.new { width: 100%; margin-bottom: 16px; }
+  nav h4 { margin: 14px 10px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav li a { display: block; padding: 8px 10px; border-radius: 8px; color: inherit; text-decoration: none; line-height: 1.35; }
+  nav li a:hover { background: var(--wash); }
+  nav li a.current { background: var(--accent-soft); font-weight: 600; }
+  nav li small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; margin-top: 2px; }
+  main { padding: 26px 32px 60px; max-width: 1200px; width: 100%; }
+
+  section { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 18px; }
+  section > h2, .kicker { margin: 0 0 12px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 650; }
+  h2.title { margin: 0 0 2px; font-size: 24px; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button:hover { filter: brightness(1.08); }
+  button.quiet { background: var(--paper); color: var(--accent); }
+  button.small { padding: 3px 10px; font-size: 13px; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  label { display: block; margin: 16px 0 5px; font-weight: 600; }
+  input, textarea, select { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid #cfd3d8; border-radius: 8px; background: var(--paper); }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  textarea { min-height: 110px; resize: vertical; }
+  .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .error { color: var(--fail); margin-top: 8px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+
+  /* The site */
+  .site { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .site img { width: 100%; display: block; border-radius: 8px; border: 1px solid var(--line); background: #f7f6f3; }
+  .site h3 { margin: 0 0 8px; font-size: 20px; }
+  .facts { margin: 14px 0 18px; padding: 0; list-style: none; }
+  .facts li { padding: 7px 0 7px 18px; border-bottom: 1px solid var(--line); position: relative; }
+  .facts li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 7px; height: 7px; border-radius: 2px; background: var(--option); }
+  .steps-intro { counter-reset: n; list-style: none; padding: 0; margin: 0 0 18px; }
+  .steps-intro li { counter-increment: n; padding: 4px 0 4px 32px; position: relative; color: var(--muted); }
+  .steps-intro li::before { content: counter(n); position: absolute; left: 0; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+
+  /* The request form, with the site beside it */
+  .form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+  .form-layout aside { position: sticky; top: 16px; }
+  .form-layout aside img { width: 100%; display: block; border-radius: 8px; border: 1px solid var(--line); }
+  .form-layout aside p { margin: 8px 0 0; }
+  .who { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 6px; }
+  .who button { text-align: left; background: var(--paper); color: var(--ink); border: 1px solid var(--line); padding: 10px 14px; }
+  .who button:hover { border-color: var(--accent); filter: none; }
+  .who button.on { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .who strong { display: block; }
+  .who strong::first-letter { text-transform: uppercase; }
+  .limit { display: grid; grid-template-columns: 24px 1fr auto 110px 40px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .limit input[type=checkbox] { width: 18px; height: 18px; }
+  .limit .why { grid-column: 2 / -1; margin-top: -4px; }
+
+  /* Where the work is */
+  .progress { display: flex; gap: 0; margin: 4px 0 14px; padding: 0; list-style: none; }
+  .progress li { flex: 1; position: relative; padding-top: 22px; font-size: 13px; color: var(--muted); text-align: center; }
+  .progress li::before { content: ""; position: absolute; top: 5px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); border: 2px solid #c4c7cc; z-index: 1; }
+  .progress li::after { content: ""; position: absolute; top: 10px; left: -50%; width: 100%; height: 2px; background: #c4c7cc; }
+  .progress li:first-child::after { display: none; }
+  .progress li.done { color: var(--ink); }
+  .progress li.done::before { background: var(--accent); border-color: var(--accent); }
+  .progress li.done::after, .progress li.now::after { background: var(--accent); }
+  .progress li.now { color: var(--ink); font-weight: 650; }
+  .progress li.now::before { background: var(--paper); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .now-line { display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: var(--wash); border-radius: 8px; }
+  .working::before { content: ""; width: 12px; height: 12px; border: 2px solid #c4c7cc; border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* A question for the client */
+  .gate { border: 2px solid var(--wait); background: linear-gradient(var(--wait-soft), var(--paper) 90px); }
+  .gate h2 { color: var(--wait); }
+  .gate .question { font-size: 18px; font-weight: 650; margin: 0 0 6px; }
+  .gate .choices { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .gate textarea { min-height: 70px; margin-top: 8px; }
+
+  /* Options */
+  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .option { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .option.chosen { border: 2px solid var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .frame { aspect-ratio: 3 / 2; background: var(--wash); position: relative; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame .letter { position: absolute; top: 10px; left: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--option); color: #fff; font-weight: 700; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .views { display: flex; gap: 4px; padding: 8px 10px 0; flex-wrap: wrap; }
+  .views button { background: var(--paper); color: var(--muted); border: 1px solid var(--line); padding: 2px 10px; font-size: 12.5px; border-radius: 99px; }
+  .views button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .option .body { padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .option h3 { margin: 0; font-size: 16.5px; }
+  .option .idea { color: var(--muted); font-size: 14px; margin: 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  .chip { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+  .chip.pass { background: var(--pass-soft); color: var(--pass); } .chip.fail { background: var(--fail-soft); color: var(--fail); }
+  .option .choose { margin-top: 6px; }
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--accent); color: #fff; vertical-align: 2px; }
+
+  /* The numbers, side by side */
+  .compare { margin-top: 22px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .compare td.lim { color: var(--muted); white-space: nowrap; }
+  .compare .chosen-col { background: var(--accent-soft); }
+  .mark { display: inline-block; width: 18px; text-align: center; font-weight: 700; }
+  .pass { color: var(--pass); } .fail { color: var(--fail); }
+
+  /* Text from the studio */
+  .md { max-width: 74ch; }
+  .md h3 { font-size: 16px; margin: 18px 0 6px; }
+  .md h3:first-child { margin-top: 0; font-size: 19px; }
+  .md table { margin: 8px 0 12px; }
+  .md ul, .md ol { padding-left: 22px; } .md li { margin: 3px 0; }
+  .md blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+  details.request summary { cursor: pointer; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 650; list-style-position: outside; }
+  details.request summary span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  details.request[open] summary { margin-bottom: 10px; }
+  .timeline { margin: 0; padding-left: 18px; color: var(--muted); }
+  .timeline li { margin: 4px 0; }
+
+  @media (max-width: 980px) { .site, .form-layout { grid-template-columns: 1fr; } .form-layout aside { position: static; } }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--line); } main { padding: 18px; } }
+  @media print {
+    nav, button, .gate, form, .studio, .views { display: none !important; }
+    .layout { display: block; } body { background: #fff; } section { border: 0; padding: 0; }
+    .option { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="#" id="title">Design studies</a></h1>
+  <div class="studio" id="studio"></div>
+</header>
+<div class="layout">
+  <nav>
+    <button class="new" onclick="location.hash = 'new'">New request</button>
+    <ul><li><a href="#" id="home-link">The site</a></li></ul>
+    <h4>Requests</h4>
+    <ul id="list"></ul>
+  </nav>
+  <main id="main"><p class="empty">Loading…</p></main>
+</div>
+<script>
+const STAGES = ["request", "brief", "options", "report", "done"];
+const STAGE_NAMES = { request: "Request", brief: "Brief", options: "Options", report: "Report", done: "Done" };
+const GATES = { approve_brief: "The brief", choose_option: "The option", approve_pack: "The report" };
+let workflows = [], cards = [], sitePlan = null, studio = {}, projects = [], current = null, shown = null;
+let page = "home", chosenFlow = null, requestOpen = false;
+const views = {};  // option id -> the picture showing (survives the page refreshing)
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const get = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => ({})) }))
+  .catch(() => ({ ok: false, body: { error: "The page's server isn't answering: is the studio still open?" } }));
+
+// A small Markdown reader: headings, lists, tables, quotes, **bold**, *italic*, `code`.
+function inline(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>").replace(/`(.+?)`/g, "<code>$1</code>");
+}
+function markdown(text) {
+  const lines = String(text || "").replace(/\r/g, "").split("\n"), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*$/.test(line)) continue;
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) { out.push(`<h3>${inline(m[2])}</h3>`); continue; }
+    if (line.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      i--;
+      const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const body = rows.filter((r) => !/^\|[\s:|-]+\|?$/.test(r));
+      out.push("<table>" + body.map((r, n) => "<tr>" + cells(r).map((c) => (n ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`)).join("") + "</tr>").join("") + "</table>");
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+      const ordered = /^\s*\d+\./.test(line), items = [];
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+        let item = lines[i++].replace(/^\s*([-*]|\d+\.)\s+/, "");
+        // an indented line that isn't a new item carries on the one before
+        while (i < lines.length && /^\s+\S/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i])) item += " " + lines[i++].trim();
+        items.push(item);
+      }
+      i--;
+      out.push(`<${ordered ? "ol" : "ul"}>` + items.map((t) => `<li>${inline(t)}</li>`).join("") + `</${ordered ? "ol" : "ul"}>`);
+      continue;
+    }
+    if (line.startsWith(">")) { out.push(`<blockquote>${inline(line.replace(/^>\s?/, ""))}</blockquote>`); continue; }
+    const para = [line];
+    while (i + 1 < lines.length && lines[i + 1].trim() && !/^(#|\||>|\s*([-*]|\d+\.)\s)/.test(lines[i + 1])) para.push(lines[++i]);
+    out.push(`<p>${inline(para.join(" "))}</p>`);
+  }
+  return `<div class="md">${out.join("")}</div>`;
+}
+
+function renderStudio() {
+  const el = document.getElementById("studio");
+  if (!studio.open) el.innerHTML = '<span class="dot"></span>Studio closed';
+  else if (studio.state === "working") el.innerHTML = '<span class="dot busy"></span>Studio working';
+  else el.innerHTML = '<span class="dot on"></span>Studio open';
+}
+function renderList() {
+  document.getElementById("home-link").className = page === "home" ? "current" : "";
+  document.getElementById("list").innerHTML = projects.length
+    ? projects.map((p) => `<li><a href="#${esc(p.project)}" class="${page === "project" && p.project === current ? "current" : ""}">${esc(p.title)}
+        <small>${esc(p.client)} · ${esc(STAGE_NAMES[p.stage] || p.stage)}${p.waiting ? ' · <strong style="color:var(--wait)">your answer</strong>' : ""}</small></a></li>`).join("")
+    : '<li class="hint" style="padding:0 10px">None yet.</li>';
+}
+
+// The site: what anyone sees first, before they ask for anything.
+const flow = () => workflows.find((w) => w.workflow === chosenFlow) || workflows[0];
+function siteFacts(w) {
+  const site = (w && w.site) || {};
+  return { caption: site.caption || "", facts: site.facts || [] };
+}
+function showHome() {
+  const w = flow(), { caption, facts } = siteFacts(w);
+  const plan = sitePlan ? `<a href="${esc(sitePlan)}" target="_blank" title="Open the plan full size"><img src="${esc(sitePlan)}" alt="Plan of the site, north up"></a>` : "";
+  const text = `<div><div class="kicker">The site</div><h3>${esc((w && w.title) || "Design studies")}</h3>
+      ${caption ? `<p>${esc(caption)}</p>` : ""}
+      ${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+      ${w && w.intro ? `<p class="hint">${esc(w.intro)}</p>` : ""}
+      <ol class="steps-intro"><li>You send a request: who you are, what you'd like, your limits.</li>
+        <li>You check a short brief, and the limits in it.</li><li>You choose between three options, with pictures and numbers.</li>
+        <li>You get a report on the one you chose.</li></ol>
+      ${w ? '<button onclick="location.hash = \'new\'">Make a request</button>' : '<p class="hint">The studio has no workflow yet: the designer makes one with /workflow-builder.</p>'}</div>`;
+  document.getElementById("main").innerHTML = `<section><div class="site${plan ? "" : " text-only"}">${plan}${text}</div></section>`;
+  if (!plan) document.querySelector(".site").style.gridTemplateColumns = "1fr";
+}
+
+// New request: one form for anyone. The cards in clients/ are quick starts.
+function showForm() {
+  const main = document.getElementById("main"), w = flow();
+  if (!w) {
+    main.innerHTML = '<section><h2>New request</h2><p class="empty">The studio has no workflow yet: the designer makes one with /workflow-builder.</p></section>';
+    return;
+  }
+  const pick = workflows.length > 1 ? `<label for="f-flow">Which studio?</label><select id="f-flow" onchange="chosenFlow = this.value; showForm()">
+      ${workflows.map((x) => `<option value="${esc(x.workflow)}" ${x === w ? "selected" : ""}>${esc(x.title || x.workflow)}</option>`).join("")}</select>` : "";
+  const quick = cards.filter((c) => (w.presets || []).some((p) => p.card === c.card));
+  const starts = quick.length ? `<label>Start from a card <span class="hint">(or say who you are below)</span></label><div class="who">
+      ${quick.map((c) => `<button type="button" data-card="${esc(c.card)}" onclick="useCard('${esc(c.card)}')"><strong>${esc(c.label)}</strong><span class="hint">${esc(c.client_name)}</span></button>`).join("")}
+      <button type="button" data-card="" onclick="useCard('')"><strong>Someone else</strong><span class="hint">Say who you are</span></button></div>` : "";
+  const fields = (w.fields || []).map((f) => {
+    const id = `f-${esc(f.name)}`, q = `<label for="${id}">${esc(f.question)}</label>`;
+    if (f.type === "number") {
+      const range = `min="${f.min ?? ""}" max="${f.max ?? ""}" step="${f.step ?? "any"}"`;
+      return q + `<input id="${id}" name="${esc(f.name)}" type="number" ${range} style="max-width:200px"><div class="hint">From ${esc(f.min)} to ${esc(f.max)}${f.unit ? " " + esc(f.unit) : ""}. Leave empty if you don't mind.</div>`;
+    }
+    if (f.type === "choice") return q + `<select id="${id}" name="${esc(f.name)}"><option value="">(no preference)</option>${(f.choices || []).map((x) => `<option>${esc(x)}</option>`).join("")}</select>`;
+    return q + `<textarea id="${id}" name="${esc(f.name)}"></textarea>`;
+  }).join("");
+  const limits = (w.limits || []).length ? `<label>Your limits <span class="hint">(optional: tick the ones that matter to you)</span></label>
+    ${w.limits.map((m) => `<div class="limit"><input type="checkbox" id="on-${esc(m.name)}" onchange="document.getElementById('lim-${esc(m.name)}').disabled = !this.checked">
+      <label for="on-${esc(m.name)}" style="margin:0;font-weight:400">${esc(m.label || m.name)}</label><span class="hint">${esc(m.rule || "")}</span>
+      <input id="lim-${esc(m.name)}" name="lim-${esc(m.name)}" type="number" min="${m.min ?? ""}" max="${m.max ?? ""}" step="${m.step ?? "any"}" disabled>
+      <span class="hint">${esc(m.unit || "")}</span><div class="hint why" id="why-${esc(m.name)}"></div></div>`).join("")}
+    <p class="hint">The brief repeats your limits back to you, and may suggest one your words point to. You approve them before anything is built.</p>` : "";
+  const { caption } = siteFacts(w);
+  const aside = sitePlan ? `<aside><section style="padding:14px"><div class="kicker">The site</div><a href="${esc(sitePlan)}" target="_blank" title="Open the plan full size"><img src="${esc(sitePlan)}" alt="Plan of the site, north up"></a>
+      ${caption ? `<p class="hint">${esc(caption)}</p>` : ""}</section></aside>` : "";
+  main.innerHTML = `<div class="form-layout"><section><h2>New request</h2>
+    <h3 style="margin:0 0 4px">${esc(w.title || "")}</h3><p class="hint" style="margin:0">${esc(w.intro || "")}</p>
+    <form onsubmit="sendRequest(event)">${pick}${starts}<input type="hidden" id="f-card" value="">
+    <label for="f-who">Who are you?</label><input id="f-who" placeholder="e.g. Jo Park, a hotel operator">
+    ${fields}${limits}
+    <label for="f-title">A short name for this request <span class="hint">(optional)</span></label>
+    <input id="f-title" name="title" placeholder="e.g. River tower, first look">
+    <p style="margin-top:20px"><button type="submit">Send the request</button></p>
+    <div class="error" id="form-error"></div></form></section>${aside}</div>`;
+}
+function useCard(name) {
+  const w = flow(), c = cards.find((x) => x.card === name), preset = (w.presets || []).find((p) => p.card === name) || {};
+  document.querySelectorAll(".who button").forEach((b) => b.classList.toggle("on", b.dataset.card === name));
+  document.getElementById("f-card").value = c ? name : "";
+  document.getElementById("f-who").value = c ? preset.who || c.client_name : "";
+  const wish = document.getElementById("f-wish");
+  if (wish) wish.value = c ? c.words : "";
+  for (const m of w.limits || []) {
+    const value = (preset.limits || {})[m.name], box = document.getElementById(`lim-${m.name}`);
+    document.getElementById(`on-${m.name}`).checked = value != null;
+    box.disabled = value == null; box.value = value ?? "";
+    document.getElementById(`why-${m.name}`).textContent = (preset.why || {})[m.name] || "";
+  }
+  document.getElementById(c ? "f-title" : "f-who").focus();
+}
+async function sendRequest(event) {
+  event.preventDefault();
+  const w = flow(), form = new FormData(event.target), answers = {}, limits = {};
+  for (const f of w.fields || []) {
+    const v = form.get(f.name);
+    if (v !== null && String(v).trim() !== "") answers[f.name] = f.type === "number" ? Number(v) : String(v).trim();
+  }
+  for (const m of w.limits || []) {
+    const v = document.getElementById(`lim-${m.name}`).value;
+    if (document.getElementById(`on-${m.name}`).checked && v !== "") limits[m.name] = Number(v);
+  }
+  const button = event.target.querySelector("button[type=submit]");
+  button.disabled = true;
+  const r = await post("/api/projects", { workflow: w.workflow, client: document.getElementById("f-who").value,
+    card: document.getElementById("f-card").value, title: form.get("title"), answers, limits });
+  button.disabled = false;
+  if (!r.ok) { document.getElementById("form-error").textContent = r.body.error || "Couldn't send it."; return; }
+  location.hash = encodeURIComponent(r.body.project);
+}
+async function answer(gate, choice) {
+  const comment = document.getElementById("gate-comment")?.value || "";
+  const r = await post(`/api/projects/${encodeURIComponent(current)}/decisions`, { gate, choice, comment });
+  if (!r.ok) document.getElementById("gate-error").textContent = r.body.error || "Couldn't send your answer.";
+  await refresh(true);
+}
+
+// Options: one picture at a time, a tab per view; the numbers side by side underneath.
+const number = (v) => (typeof v === "number" ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : esc(v));
+function viewName(image, id) {  // "images/A-from-the-river.png" -> "From the river"
+  const name = image.split("/").pop().replace(/\.[^.]+$/, "").replace(new RegExp(`^${id}[-_]`, "i"), "").replace(/[-_]+/g, " ").trim();
+  return name ? name[0].toUpperCase() + name.slice(1) : "Picture";
+}
+function letter(o, i) { return String(o.id || "ABCDEFGH"[i] || i + 1).slice(0, 2); }
+function optionCard(o, i, s, file, gate) {
+  const images = o.images || [], pick = Math.min(views[o.id] || 0, Math.max(images.length - 1, 0));
+  const chosen = s.decisions.choose_option?.choice === o.id;
+  const frame = `<div class="frame">${images.length ? `<img src="${file(images[pick])}" alt="${esc(o.label)}: ${esc(viewName(images[pick], o.id))}" onerror="this.style.visibility='hidden'">` : ""}
+      <span class="letter">${esc(letter(o, i))}</span></div>`;
+  const tabs = images.length > 1 ? `<div class="views">${images.map((im, n) => `<button type="button" class="${n === pick ? "on" : ""}" data-option="${esc(o.id)}" data-view="${n}" data-src="${file(im)}">${esc(viewName(im, o.id))}</button>`).join("")}</div>` : "";
+  const judged = (o.results || []).filter((r) => r.limit != null && r.limit !== "");
+  const chips = judged.length ? `<div class="chips">${judged.map((r) => `<span class="chip ${r.pass ? "pass" : "fail"}">${r.pass ? "✓" : "✗"} ${esc(r.name || r.output)}</span>`).join("")}</div>` : "";
+  const choice = gate && gate.id === "choose_option" ? (gate.choices || []).find((c) => c.id === o.id) : null;
+  const choose = choice ? `<button class="choose" data-gate="${esc(gate.id)}" data-choice="${esc(choice.id)}">Choose ${esc(letter(o, i))}</button>` : "";
+  return `<div class="option ${chosen ? "chosen" : ""}">${frame}${tabs}
+      <div class="body"><h3>${esc(o.label || o.id)} ${chosen ? '<span class="badge">chosen</span>' : ""}</h3>
+      <p class="idea">${esc(o.idea || "")}</p>${chips}${choose}</div></div>`;
+}
+function compareTable(options, chosen) {
+  const rows = [];
+  for (const o of options) for (const r of o.results || []) {
+    const name = r.name || r.output;
+    if (!rows.some((x) => x.name === name)) rows.push({ name, limit: r.limit });
+    const row = rows.find((x) => x.name === name);
+    if (row.limit == null || row.limit === "") row.limit = r.limit;
+  }
+  if (!rows.length) return "";
+  const col = (o) => (chosen === o.id ? ' class="num chosen-col"' : ' class="num"');
+  const head = `<tr><th></th><th>Limit</th>${options.map((o, i) => `<th${col(o)}>${esc(letter(o, i))}</th>`).join("")}</tr>`;
+  const body = rows.map((row) => `<tr><td>${esc(row.name)}</td><td class="lim">${esc(row.limit ?? "")}</td>${options.map((o) => {
+    const r = (o.results || []).find((x) => (x.name || x.output) === row.name);
+    if (!r) return `<td${col(o)}>–</td>`;
+    const mark = r.limit == null || r.limit === "" ? '<span class="mark"></span>' : r.pass ? '<span class="mark pass">✓</span>' : '<span class="mark fail">✗</span>';
+    return `<td${col(o)}>${number(r.value)} ${esc(r.unit || "")}${mark}</td>`;
+  }).join("")}</tr>`).join("");
+  return `<div class="compare"><table>${head}${body}</table></div>`;
+}
+
+// What's happening now, in one line: [working?, text]
+function nowLine(s) {
+  const status = s.status, here = s.studio.open && s.studio.state === "working" && s.studio.project === s.project;
+  const closed = "The studio is closed: it carries on when the designer opens it.";
+  if (s.open_gate) return [false, "Waiting for your answer."];
+  if (status && status.stage === "done") return [false, status.message || "Done."];
+  if (here) return [true, status && !s.answered ? status.message || "Working…" : "Your answer is in: working on it."];
+  const said = !status ? "Sent." : s.answered ? "Your answer is in." : status.message || "";
+  if (!s.studio.open) return [false, `${said} ${closed}`];
+  return [false, `${said} In the queue: the studio will pick it up shortly.`];
+}
+function progress(stage) {
+  const at = Math.max(STAGES.indexOf(stage || "request"), 0);
+  return `<ol class="progress">${STAGES.map((st, i) => `<li class="${i < at || stage === "done" ? "done" : i === at ? "now" : ""}">${STAGE_NAMES[st]}</li>`).join("")}</ol>`;
+}
+
+function renderProject(s) {
+  const status = s.status || {}, gate = s.open_gate, chosen = s.decisions.choose_option?.choice, form = s.form || {};
+  const file = (p) => `/files/${encodeURIComponent(s.project)}/${p.split("/").map(encodeURIComponent).join("/")}`;
+  const options = s.options || [];
+  const [working, line] = nowLine(s);
+  let html = `<h2 class="title">${esc(s.request.title || s.project)}</h2><p class="sub">For ${esc(s.request.client || "")}</p>
+    <section>${progress(status.stage)}<div class="now-line ${working ? "working" : ""}">${esc(line)}</div></section>`;
+  const onCards = gate && gate.id === "choose_option" && options.length;
+  if (gate) {
+    html += `<section class="gate"><h2>Your answer, please</h2><p class="question">${esc(gate.question)}</p>
+      ${gate.round > 1 ? '<p class="hint">Asked again, after your comments.</p>' : ""}
+      ${onCards ? '<p class="hint">Press <strong>Choose</strong> under the option you prefer.</p>' : ""}
+      ${gate.comment ? '<textarea id="gate-comment" placeholder="Anything to add? (optional)"></textarea>' : ""}
+      ${onCards ? "" : `<div class="choices">${(gate.choices || []).map((x, n) => `<button class="${n ? "quiet" : ""}" data-gate="${esc(gate.id)}" data-choice="${esc(x.id)}">${esc(x.label || x.id)}</button>`).join("")}</div>`}
+      <div class="error" id="gate-error"></div></section>`;
+  }
+  if (options.length) {
+    html += `<section><h2>Options</h2><div class="options">${options.map((o, i) => optionCard(o, i, s, file, gate)).join("")}</div>
+      ${compareTable(options, chosen)}</section>`;
+  }
+  if (s.report) html += `<section><h2>Report</h2>${markdown(s.report)}${s.pack ? `<p><a href="${file("pack.pdf")}">Download the pack (PDF)</a></p>` : ""}</section>`;
+  if (s.brief) html += `<section><h2>The brief</h2>${markdown(s.brief)}</section>`;
+  const answers = Object.entries(s.request.answers || {}).map(([k, v]) => {
+    const f = (form.fields || []).find((x) => x.name === k);
+    return `<p><strong>${esc(f ? f.question : k)}</strong><br>${esc(v)}</p>`;
+  }).join("");
+  const set = Object.entries(s.request.limits || {});
+  const limits = set.length ? `<p><strong>Your limits</strong></p><table>${set.map(([k, v]) => {
+    const m = (form.limits || []).find((x) => x.name === k) || {};
+    return `<tr><td>${esc(m.label || k)}</td><td>${esc(m.rule || "")}</td><td class="num">${esc(v)} ${esc(m.unit || "")}</td></tr>`;
+  }).join("")}</table>` : '<p class="hint">No limits set: the brief may suggest some.</p>';
+  html += `<section><details class="request" ${requestOpen ? "open" : ""} ontoggle="requestOpen = this.open"><summary>Your request <span>· ${esc(s.request.client || "")}</span></summary><div class="md">${answers}${limits}</div></details></section>`;
+  if (s.history.length) html += `<section><h2>Your answers</h2><ul class="timeline">${s.history.map((d) => `<li>${esc(GATES[d.gate] || d.gate)}${d.round > 1 ? ` (asked again)` : ""}: <strong>${esc(d.choice)}</strong>${d.comment ? ` · “${esc(d.comment)}”` : ""} <span class="hint">${esc(d.time)}${d.by !== "client" ? " (recorded by the designer)" : ""}</span></li>`).join("")}</ul></section>`;
+  document.getElementById("main").innerHTML = html;
+}
+
+// #: the site. #new: the request form. #<project>: that project.
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  page = hash === "new" ? "form" : hash ? "project" : "home";
+  current = page === "project" ? hash : null;
+  shown = null;
+}
+async function refresh(force) {
+  const found = await get("/api/studio");
+  if (found) { workflows = found.workflows; cards = found.cards; sitePlan = found.site_plan; studio = found.studio; }
+  const w = flow();
+  if (w && w.title) { document.getElementById("title").textContent = w.title; document.title = w.title; }
+  renderStudio();
+  projects = (await get("/api/projects")) || projects;
+  renderList();
+  if (page === "home") { if (force || shown !== "home") { showHome(); shown = "home"; } return; }
+  if (page === "form") { if (force || shown !== "form") { showForm(); shown = "form"; } return; }
+  const s = await get(`/api/projects/${encodeURIComponent(current)}`);
+  if (!s) { if (force) document.getElementById("main").innerHTML = '<p class="empty">No such request.</p>'; return; }
+  const key = [current, s.version, s.studio.open, s.studio.state, s.studio.project].join(":");
+  if (force || key !== shown) {
+    const typing = document.activeElement && document.activeElement.id === "gate-comment";
+    if (!typing || force) { renderProject(s); shown = key; }
+  }
+}
+
+(async () => {
+  window.addEventListener("hashchange", () => { route(); refresh(true); });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-gate]");
+    if (b) { b.disabled = true; answer(b.dataset.gate, b.dataset.choice); return; }
+    const v = e.target.closest("button[data-view]");
+    if (v) {  // swap the picture in place: redrawing the page would lose a comment being typed
+      views[v.dataset.option] = Number(v.dataset.view);
+      const card = v.closest(".option"), img = card.querySelector(".frame img");
+      if (img) { img.src = v.dataset.src; img.alt = v.textContent; img.style.visibility = ""; }
+      card.querySelectorAll(".views button").forEach((b) => b.classList.toggle("on", b === v));
+    }
+  });
+  route();
+  await refresh(true);
+  setInterval(refresh, 2000);
+})();
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ You help an architecture student explore towers for the plot in `site/site.3dm`:
 
 ## Before you start
 
+- Find the student's Rhino first, as the `grasshopper` skill's *Which Rhino* says: call `list_slots` before any other Rhino call, then pass that `slot` on every one, pictures included.
 - Rhino must be running with `site/site.3dm` open (the student opens it with File › Open). If the Rhino context shows no `Site` layers, ask them to open it, and wait.
 - The tower tool is `tools/tower/tower.gh`, and its contract is `tools/tower/tower.md`. Read the contract first: it lists the only parameters you can set and the only things the tool measures.
 - Run it the way the `grasshopper` skill says, through the runner, with a label for each variant, for example `label="A: quiet slab"`.

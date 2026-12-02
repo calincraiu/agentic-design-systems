@@ -1,0 +1,135 @@
+{
+  "title": "Plymouth Street: tower studies",
+  "intro": "Tell us who you are and what you'd like on the Plymouth Street plot. We'll write a short brief for you to check, then show you three options with pictures and the numbers that matter to you. Nothing goes ahead until you've answered.",
+  "site": {
+    "caption": "An empty L-shaped plot on Plymouth Street, DUMBO, Brooklyn, between old warehouse lofts and across the street from Brooklyn Bridge Park.",
+    "facts": [
+      "1,756 m², about 37 × 67 m, and only 21 to 24 m wide in the middle",
+      "Brooklyn Bridge Park and the East River to the north",
+      "The Clocktower next door, 81 m tall",
+      "The Manhattan Bridge just to the east"
+    ]
+  },
+  "fields": [
+    {
+      "name": "wish",
+      "question": "What would you like here? In your own words.",
+      "type": "text"
+    },
+    {
+      "name": "floors_in_mind",
+      "question": "How many floors do you have in mind?",
+      "type": "number",
+      "min": 1,
+      "max": 80,
+      "step": 1,
+      "unit": "floors"
+    },
+    {
+      "name": "matters_most",
+      "question": "What matters most to you?",
+      "type": "choice",
+      "choices": [
+        "Floor area",
+        "Sun on the park",
+        "On the skyline",
+        "Something back for the public"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "profit_on_cost",
+      "label": "Profit on cost",
+      "rule": "at least",
+      "unit": "%",
+      "min": -100,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "name": "park_sun",
+      "label": "Sun the park loses",
+      "rule": "less than",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": 0.1
+    },
+    {
+      "name": "neighbours_sun",
+      "label": "Sun the neighbours lose",
+      "rule": "less than",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": 0.1
+    },
+    {
+      "name": "largest_terrace",
+      "label": "Largest roof terrace",
+      "rule": "at least",
+      "unit": "m²",
+      "min": 0,
+      "max": 2000,
+      "step": 10
+    },
+    {
+      "name": "far",
+      "label": "Density (floor area ÷ plot area)",
+      "rule": "at most",
+      "unit": "",
+      "min": 0,
+      "max": 30,
+      "step": 0.5
+    },
+    {
+      "name": "beyond_plot",
+      "label": "How far it reaches beyond the plot",
+      "rule": "at most",
+      "unit": "m",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "card": "developer",
+      "who": "Dana Reyes, development director",
+      "limits": {"profit_on_cost": 20, "beyond_plot": 0},
+      "why": {"profit_on_cost": "Below that, the bank won't lend", "beyond_plot": "They own the plot, not the street"}
+    },
+    {
+      "card": "planner",
+      "who": "Sam Okafor, city planner",
+      "limits": {"park_sun": 3, "neighbours_sun": 5, "beyond_plot": 0, "far": 12},
+      "why": {"park_sun": "The park's lawns are the reason people come", "neighbours_sun": "The lofts around it are homes",
+              "beyond_plot": "Nothing over the street", "far": "The draft density for the block"}
+    },
+    {
+      "card": "community",
+      "who": "Ana Lindqvist, Plymouth Street Neighbours",
+      "limits": {"park_sun": 2, "neighbours_sun": 3, "largest_terrace": 200, "beyond_plot": 0},
+      "why": {"park_sun": "The park's sun matters most", "neighbours_sun": "Their own windows",
+              "largest_terrace": "A roof garden big enough for the public", "beyond_plot": "Nothing over the street"}
+    }
+  ],
+  "gates": [
+    {
+      "id": "approve_brief",
+      "question": "Has the brief understood you, and are these the right limits?",
+      "comment": true,
+      "choices": [
+        {"id": "yes", "label": "Yes, go ahead"},
+        {"id": "no", "label": "No, change it"}
+      ]
+    },
+    {
+      "id": "choose_option",
+      "question": "Which option should go forward?",
+      "comment": true,
+      "choices": "options"
+    }
+  ]
+}

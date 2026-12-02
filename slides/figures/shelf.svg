@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-label="Building the developer's workflow in five moves. One: read the card: the developer wants as many flats as the site will take, river views from the upper floors, a building people remember on the skyline, and to make money. Two: map each wish onto the shelf, the tools already in your folder: floor area from the tower tool, views from river_view, the skyline from a snapshot from the river. Three: the money has nothing on the shelf: that is the gap, and it is filled with a new tool, appraisal.py, built from its contract. Four: write the steps, the gates and the menu of limits into a skill. Five: run it as the client and fix what broke">
+  <defs>
+    <marker id="sh-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+    <marker id="sh-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
+  </defs>
+
+  <!-- 1 · read the card -->
+  <g data-step="1">
+    <text class="label" x="20" y="28">1 · read the card</text>
+    <rect x="20" y="44" width="380" height="300" style="fill:var(--paper);stroke:var(--accent);stroke-width:2.5"/>
+    <rect x="20" y="44" width="10" height="300" style="fill:var(--accent)"/>
+    <text class="accent-text" x="46" y="76" style="font-weight:600">The developer</text>
+    <text class="small" x="46" y="100">Dana Reyes</text>
+    <text class="body" x="46" y="146" style="font-style:italic">“as many flats as the site</text>
+    <text class="body" x="46" y="170" style="font-style:italic">  will take”</text>
+    <text class="body" x="46" y="214" style="font-style:italic">“river views from the upper floors”</text>
+    <text class="body" x="46" y="258" style="font-style:italic">“a building people remember”</text>
+    <text class="body" x="46" y="310" style="font-style:italic;font-weight:600">“it has to make money”</text>
+  </g>
+
+  <!-- 2 · map each wish onto the shelf -->
+  <g data-step="2">
+    <text class="label" x="760" y="28">2 · map each wish onto the shelf</text>
+    <!-- the shelf: what's already in your folder -->
+    <line x1="760" y1="344" x2="1180" y2="344" style="stroke:var(--ink);stroke-width:4"/>
+    <rect class="box-blue" x="760" y="44" width="200" height="50"/><text x="776" y="76">tower.gh</text>
+    <rect class="box-blue" x="760" y="104" width="200" height="50"/><text x="776" y="136">river_view</text>
+    <rect class="box-blue" x="760" y="164" width="200" height="50"/><text x="776" y="196">snapshot.py</text>
+    <rect class="box-blue" x="980" y="44" width="200" height="50"/><text x="996" y="76">park_sun</text>
+    <rect class="box-blue" x="980" y="104" width="200" height="50"/><text x="996" y="136">neighbours_sun</text>
+    <rect class="box-blue" x="980" y="164" width="200" height="50"/><text x="996" y="196">terraces</text>
+    <text class="small" x="1180" y="372" text-anchor="end">the shelf: what's in your folder</text>
+    <line class="ink" x1="404" y1="156" x2="754" y2="72" marker-end="url(#sh-ink)"/>
+    <line class="ink" x1="404" y1="208" x2="754" y2="128" marker-end="url(#sh-ink)"/>
+    <line class="ink" x1="404" y1="252" x2="754" y2="190" marker-end="url(#sh-ink)"/>
+  </g>
+
+  <!-- 3 · find the gap, and fill it with a tool -->
+  <g data-step="3">
+    <text class="label" x="760" y="238" style="fill:var(--fail)">3 · the gap</text>
+    <rect x="760" y="250" width="200" height="80" style="fill:none;stroke:var(--fail);stroke-width:2;stroke-dasharray:6 5"/>
+    <text x="860" y="298" text-anchor="middle" style="fill:var(--fail);font-size:30px;font-weight:600">?</text>
+    <line x1="404" y1="304" x2="754" y2="292" style="stroke:var(--fail);stroke-width:2;stroke-dasharray:6 5" marker-end="url(#sh-ink)"/>
+    <rect class="box-accent" x="980" y="250" width="200" height="80" style="fill:var(--accent-soft)"/>
+    <text x="996" y="284">appraisal.py</text>
+    <text class="small" x="996" y="310">new: /tool-builder</text>
+    <line class="accent" x1="962" y1="290" x2="974" y2="290" marker-end="url(#sh-acc)"/>
+  </g>
+
+  <!-- 4 · write the steps, gates and limits into a skill -->
+  <g data-step="4">
+    <text class="label" x="20" y="400">4 · write it down</text>
+    <path class="paper" d="M20 412 H380 L404 436 V490 H20 Z"/>
+    <path class="thin" d="M380 412 V436 H404"/>
+    <text x="38" y="446">dumbo-workflow / SKILL.md</text>
+    <text class="small" x="38" y="474">steps · gates · a menu of limits</text>
+  </g>
+
+  <!-- 5 · run it as the client, and fix what broke -->
+  <g data-step="5">
+    <text class="label" x="520" y="400">5 · run it as the client, fix it</text>
+    <path class="accent" d="M560 456 A36 30 0 1 1 640 456" style="fill:none" marker-end="url(#sh-acc)"/>
+    <text x="680" y="446">run → something the skill didn't say</text>
+    <text class="small" x="680" y="474">→ the fix goes into the skill, so the next run doesn't need it</text>
+  </g>
+</svg>

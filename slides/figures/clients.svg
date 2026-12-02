@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-label="Three clients for the same site, side by side. The developer, Dana Reyes, drawn as a tower with a coin: as many flats as the site will take, but it has to make money; they decide the brief and the option; they judge by profit on cost of at least 20 percent and staying inside the plot. The planner, Sam Okafor, drawn as a tower inside a dashed envelope: show me what is possible without harming the park; they decide the brief, the reference envelope and whether the report is shared; they judge by park sun lost under 3 percent, neighbours' sun lost under 5 percent, a floor area ratio of at most 12, and staying inside the plot. The neighbours, Ana Lindqvist, drawn as houses and a tree under the sun: if it's tall, give something back, a roof garden the public can use; they decide the brief and the option they will support; they judge by park sun lost under 2 percent, their own sun lost under 3 percent, a roof garden of at least 200 square metres, and staying inside the plot.">
+
+  <!-- the rows the three columns share, so they can be compared across -->
+  <line class="thin" x1="20" y1="394" x2="1180" y2="394"/>
+  <line class="thin" x1="20" y1="494" x2="1180" y2="494"/>
+
+  <!-- 1 · the developer -->
+  <g data-step="1">
+    <g style="fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round">
+      <line x1="120" y1="150" x2="280" y2="150"/>
+      <rect x="170" y="26" width="56" height="124"/>
+      <line x1="170" y1="51" x2="226" y2="51"/><line x1="170" y1="76" x2="226" y2="76"/>
+      <line x1="170" y1="101" x2="226" y2="101"/><line x1="170" y1="126" x2="226" y2="126"/>
+      <circle cx="248" cy="112" r="28" style="fill:var(--paper)"/>
+    </g>
+    <text style="fill:var(--accent);font-size:26px;font-weight:600" x="248" y="121" text-anchor="middle">$</text>
+    <text class="label" style="fill:var(--accent)" x="40" y="196">The developer</text>
+    <text style="font-size:22px;font-weight:500" x="40" y="228">Dana Reyes</text>
+    <text class="small" x="40" y="254">development director</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="40" y="300">“As many flats as the site</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="40" y="330">will take… but it has to</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="40" y="360">make money.”</text>
+    <text class="label" x="40" y="426">Decides</text>
+    <text class="small" x="40" y="454">the brief · the option</text>
+    <text class="label" x="40" y="526">Judges by</text>
+    <text class="small" x="40" y="554">profit on cost ≥ 20 %</text>
+    <text class="small" x="40" y="580">inside the plot</text>
+  </g>
+
+  <!-- 2 · the planner -->
+  <g data-step="2">
+    <g style="fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round">
+      <line x1="520" y1="150" x2="680" y2="150"/>
+      <polyline class="dash" points="530,150 530,72 560,72 560,34 640,34 640,72 670,72 670,150"/>
+      <rect x="574" y="62" width="52" height="88"/>
+      <line x1="574" y1="84" x2="626" y2="84"/><line x1="574" y1="106" x2="626" y2="106"/><line x1="574" y1="128" x2="626" y2="128"/>
+    </g>
+    <text class="label" style="fill:var(--blue)" x="440" y="196">The planner</text>
+    <text style="font-size:22px;font-weight:500" x="440" y="228">Sam Okafor</text>
+    <text class="small" x="440" y="254">city planner</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="440" y="300">“Show me what is possible</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="440" y="330">without harming the park.</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="440" y="360">I'm setting the envelope.”</text>
+    <text class="label" x="440" y="426">Decides</text>
+    <text class="small" x="440" y="454">the brief · the envelope</text>
+    <text class="small" x="440" y="478">sharing the report</text>
+    <text class="label" x="440" y="526">Judges by</text>
+    <text class="small" x="440" y="554">park sun lost &lt; 3 %</text>
+    <text class="small" x="440" y="580">neighbours' sun lost &lt; 5 %</text>
+    <text class="small" x="440" y="606">FAR ≤ 12 · inside the plot</text>
+  </g>
+
+  <!-- 3 · the neighbours -->
+  <g data-step="3">
+    <g style="fill:none;stroke:var(--pass);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round">
+      <line x1="900" y1="150" x2="1100" y2="150"/>
+      <circle cx="1062" cy="48" r="16"/>
+      <line x1="1062" y1="20" x2="1062" y2="12"/><line x1="1062" y1="76" x2="1062" y2="84"/>
+      <line x1="1034" y1="48" x2="1026" y2="48"/><line x1="1090" y1="48" x2="1098" y2="48"/>
+      <line x1="1042" y1="28" x2="1037" y2="23"/><line x1="1082" y1="28" x2="1087" y2="23"/>
+      <line x1="1042" y1="68" x2="1037" y2="73"/><line x1="1082" y1="68" x2="1087" y2="73"/>
+      <polyline points="912,150 912,108 937,84 962,108 962,150"/>
+      <rect x="930" y="124" width="14" height="26"/>
+      <polyline points="968,150 968,116 990,96 1012,116 1012,150"/>
+      <line x1="1060" y1="150" x2="1060" y2="122"/>
+      <circle cx="1060" cy="108" r="18"/>
+    </g>
+    <text class="label" style="fill:var(--pass)" x="840" y="196">The neighbours</text>
+    <text style="font-size:22px;font-weight:500" x="840" y="228">Ana Lindqvist</text>
+    <text class="small" x="840" y="254">Plymouth Street Neighbours</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="840" y="300">“If it's tall, give something</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="840" y="330">back: a roof garden the</text>
+    <text class="body" style="font-size:22px;font-style:italic" x="840" y="360">public can use.”</text>
+    <text class="label" x="840" y="426">Decides</text>
+    <text class="small" x="840" y="454">the brief · which option</text>
+    <text class="small" x="840" y="478">they'll support</text>
+    <text class="label" x="840" y="526">Judges by</text>
+    <text class="small" x="840" y="554">park sun lost &lt; 2 %</text>
+    <text class="small" x="840" y="580">their own sun lost &lt; 3 %</text>
+    <text class="small" x="840" y="606">roof garden ≥ 200 m² · in the plot</text>
+  </g>
+</svg>

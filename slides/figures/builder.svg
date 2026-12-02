@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-label="workflow-builder asks, you decide. It asks one question at a time, each with numbered choices, for example: where does the client decide (the brief, always; choosing an option, recommended; approving the pack), and how should the three options differ (one cautious, one pushing the strongest wish, one reading the words differently, recommended). From your answers it writes two files: the workflow skill, SKILL.md, with its steps, gates and measures, and client.json, the request form, the limits a client may set, and one quick start per client card. Then it checks every gate stops, every tool exists, and every limit names a real output">
+  <defs>
+    <marker id="bd-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+  </defs>
+
+  <!-- 1 · it asks: one question at a time, with choices -->
+  <g data-step="1">
+    <text class="label" x="20" y="28">/workflow-builder asks…</text>
+    <rect class="paper" x="20" y="44" width="560" height="190"/>
+    <text class="small" x="40" y="76">question 2 of 7</text>
+    <text x="40" y="108" style="font-weight:600">Where does the client decide?</text>
+    <text x="40" y="146">1  approve the brief  <tspan class="small">(always)</tspan></text>
+    <rect x="34" y="160" width="532" height="34" style="fill:var(--accent-soft)"/>
+    <text x="40" y="184">2  choose an option  <tspan class="small accent-text" style="fill:var(--accent)">recommended</tspan></text>
+    <text x="40" y="220">3  approve the pack</text>
+
+    <rect class="paper" x="20" y="252" width="560" height="190"/>
+    <text class="small" x="40" y="284">question 5 of 7</text>
+    <text x="40" y="316" style="font-weight:600">How should the three options differ?</text>
+    <rect x="34" y="330" width="532" height="34" style="fill:var(--accent-soft)"/>
+    <text x="40" y="354">a  cautious · bold · a different reading  <tspan class="small accent-text" style="fill:var(--accent)">rec.</tspan></text>
+    <text x="40" y="390">b  three ways to meet every limit</text>
+    <text x="40" y="426">c  find the limits</text>
+  </g>
+
+  <!-- 2 · …you decide, with a number -->
+  <g data-step="2">
+    <text class="label accent-text" x="600" y="28" style="fill:var(--accent)">…you decide</text>
+    <circle cx="634" cy="178" r="26" style="fill:var(--accent)"/>
+    <text x="634" y="187" text-anchor="middle" style="fill:#fff;font-size:24px;font-weight:600">2</text>
+    <circle cx="634" cy="348" r="26" style="fill:var(--accent)"/>
+    <text x="634" y="357" text-anchor="middle" style="fill:#fff;font-size:24px;font-weight:600">a</text>
+    <line class="ink" x1="666" y1="250" x2="740" y2="250" marker-end="url(#bd-ink)"/>
+  </g>
+
+  <!-- 3 · it writes two files, and checks them -->
+  <g data-step="3">
+    <text class="label" x="750" y="28">…and it writes</text>
+    <path class="box-accent" d="M750 50 H1150 L1180 80 V230 H750 Z"/>
+    <path class="thin" d="M1150 50 V80 H1180"/>
+    <text x="770" y="88">dumbo-workflow / SKILL.md</text>
+    <text class="small" x="770" y="122">the steps, in order</text>
+    <text class="small" x="770" y="150">the gates: each one stops</text>
+    <text class="small" x="770" y="178">the measures: no numbers in it</text>
+    <text class="small" x="770" y="206">the design stance</text>
+    <path class="box-accent" d="M750 254 H1150 L1180 284 V410 H750 Z"/>
+    <path class="thin" d="M1150 254 V284 H1180"/>
+    <text x="770" y="292">client.json</text>
+    <text class="small" x="770" y="326">the request form's questions</text>
+    <text class="small" x="770" y="354">the limits a client may set</text>
+    <text class="small" x="770" y="382">a quick start for each client card</text>
+    <text class="small" x="750" y="450">Then it checks: every gate stops, every tool exists,</text>
+    <text class="small" x="750" y="472">every limit names a real output.</text>
+  </g>
+</svg>
