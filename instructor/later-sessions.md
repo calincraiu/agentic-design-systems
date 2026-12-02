@@ -6,8 +6,8 @@ Nothing here is planned in detail yet.
 - **Session 3 is built** (`slides/session-3/`, `instructor/session-3.md`), on 2026-12-02:
   - **The site:** a real one, DUMBO in Brooklyn (`kits/dumbo`, from NYC Open Data via `scripts/make_site_nyc.py`).
   - **The tower:** gained `corners`, `rotation`, `podium_floors`, `fit` and `setback`, plus the outputs `far`, `plot_m2`, `podium_m2` and `clipped_m2`.
-  - **The workflow:** students build one for a client card with `/workflow-builder` (`kits/workflow`). The live demo builds the developer's, including `appraisal.py` with `/tool-builder`.
-  - **The page:** students put a page in front of it with `/client-page` (`kits/client-page`). It's a Wizard-of-Oz page: it writes request and decision files, and the designer runs the workflow. The contract between the two sides is `kits/workflow/projects/README.md`.
+  - **The workflow:** students build their studio's one workflow with `/workflow-builder` (`kits/workflow`), for any client, and try it on a card. The live demo builds it starting from the developer's card, including `appraisal.py` with `/tool-builder`.
+  - **The page:** students put a page in front of it with `/client-page` (`kits/client-page`). The page writes request and decision files; the same session becomes a studio that waits (`wait.py`) and runs the client's workflow whenever they act, so nobody types in the chat. The contract between the two sides is `kits/workflow/projects/README.md`.
   - **Left for Session 4** (not planned yet):
     - the page starting the workflow by itself ("who answers the permission prompts?")
     - students' own studio workflows from their Session 2 take-home contracts

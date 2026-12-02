@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="Session 3's system. On the right, the tools on the real site in Rhino: the tower, the measures, appraisal and snapshot. The workflow skill, which you made, runs them in order. It reads and writes the project folder: the request, decisions, brief, options and report. The client page, also yours, reads and writes the same folder. The client uses only the page. You, the designer, run the workflow and continue it after each gate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="Session 3's system. On the right, the tools on the real site in Rhino: the tower, the measures, appraisal and snapshot. The workflow skill, which you made, runs them in order. It reads and writes the project folder: the request, decisions, brief, options and report. The client page, also yours, reads and writes the same folder. The client uses only the page. The studio, a Claude session you open once, runs the workflow whenever the client sends a request or answers a gate">
   <defs>
     <marker id="cc-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
     <marker id="cc-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0L0 5L10 10z" class="ah-ink"/></marker>
@@ -41,17 +41,18 @@
     <rect class="box-accent" x="190" y="100" width="190" height="110"/>
     <text x="206" y="136">client page</text>
     <text class="accent-text small" x="206" y="164" style="fill:var(--accent)">yours</text>
-    <text class="small" x="206" y="190">page.json</text>
+    <text class="small" x="206" y="190">page.html</text>
     <line class="ink" x1="386" y1="155" x2="414" y2="155" marker-start="url(#cc-back)" marker-end="url(#cc-ink)"/>
   </g>
 
-  <!-- 5 · the client, and you -->
+  <!-- 5 · the client, and the studio -->
   <g data-step="5">
     <rect class="ink-fill" x="20" y="110" width="130" height="90"/>
     <text class="paper-text" x="85" y="162" text-anchor="middle">client</text>
     <line class="ink" x1="156" y1="155" x2="184" y2="155" marker-end="url(#cc-ink)"/>
     <rect class="ink-fill" x="700" y="300" width="210" height="70"/>
-    <text class="paper-text" x="805" y="342" text-anchor="middle">you, designer</text>
+    <text class="paper-text" x="805" y="332" text-anchor="middle">the studio</text>
+    <text class="paper-text small" x="805" y="356" text-anchor="middle" style="fill:var(--paper)">runs it when the client acts</text>
     <line class="ink" x1="805" y1="294" x2="805" y2="216" marker-end="url(#cc-ink)"/>
     <text class="small" x="20" y="418">The client sees only the page. The two sides never talk: they share a folder, and its contract.</text>
   </g>
