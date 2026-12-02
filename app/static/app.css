@@ -326,6 +326,14 @@ details.behind pre { margin: 6px 0 0; font-size: 0.8em; max-height: 320px; }
 .contact figure { margin: 0; background: #fff; overflow: hidden; }
 .contact img { display: block; width: 100%; aspect-ratio: 1.28; object-fit: cover; object-position: 54% 55%; transform: scale(1.3); transform-origin: 54% 55%; }
 .contact figcaption { position: relative; z-index: 1; padding: 4px 8px; background: var(--paper); font-family: var(--mono); font-size: 0.7em; color: var(--muted); }
+/* Pictures (from Rhino or a browser) in a hero or a section map: unzoomed, side by side, filling the space */
+:is(.hero, .map) .contact { width: 100%; height: 100%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+:is(.hero, .map) .contact figure { display: flex; flex-direction: column; min-height: 0; }
+:is(.hero, .map) .contact img { flex: 1; min-height: 0; height: 100%; aspect-ratio: auto; transform: none; object-fit: cover; object-position: 50% 30%; }
+:is(.hero, .map) .contact figcaption { min-height: 3.4em; }  /* same height, wrapped or not: the pictures line up */
+:is(.hero, .map) .contact figure:only-child img { object-fit: contain; background: var(--paper); }
+:is(.hero, .map) .contact figure:only-child figcaption { display: none; }
+:is(.hero, .map) .contact:has(figure:only-child) { background: none; border: 0; align-content: center; }
 
 /* Figure helpers (used by slides/figures/*.svg) */
 .fig .dash { stroke-dasharray: 8 6; }

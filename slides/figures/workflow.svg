@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-label="A workflow for a client, left to right. Steps: the request, the brief, three options built with the tower tool and photographed, the measures with PASS or FAIL, and the report. Under each step, the file it leaves for the next one: request.json, brief.md, runs and images, options.json, report.md. Between them, two gates where the client decides and the work stops: approve the brief, and choose an option. Each gate leaves a decision file">
+  <defs>
+    <marker id="wf-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+  </defs>
+
+  <!-- 1 · the steps, each a tool or a skill, in order -->
+  <g data-step="1">
+    <text class="small" x="20" y="34">steps</text>
+    <rect class="hair" x="20" y="50" width="150" height="86"/>
+    <text x="36" y="86">request</text>
+    <text class="small" x="36" y="114">their words</text>
+    <rect class="box-blue" x="185" y="50" width="150" height="86"/>
+    <text x="201" y="86">brief</text>
+    <text class="small" x="201" y="114">how we read</text>
+    <rect class="box-blue" x="515" y="50" width="150" height="86"/>
+    <text x="531" y="86">3 options</text>
+    <text class="small" x="531" y="114">tower, photos</text>
+    <rect class="box-blue" x="680" y="50" width="150" height="86"/>
+    <text x="696" y="86">measure</text>
+    <text class="small" x="696" y="114">PASS / FAIL</text>
+    <rect class="box-blue" x="1010" y="50" width="170" height="86"/>
+    <text x="1026" y="86">report</text>
+    <text class="small" x="1026" y="114">for the client</text>
+    <line class="ink" x1="171" y1="93" x2="181" y2="93" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="336" y1="93" x2="346" y2="93" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="501" y1="93" x2="511" y2="93" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="666" y1="93" x2="676" y2="93" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="831" y1="93" x2="841" y2="93" marker-end="url(#wf-ink)"/>
+    <line class="ink" x1="996" y1="93" x2="1006" y2="93" marker-end="url(#wf-ink)"/>
+  </g>
+
+  <!-- 2 · the hand-offs: each step leaves a file the next one reads -->
+  <g data-step="2">
+    <text class="small" x="20" y="300">hand-offs: the file each step leaves</text>
+    <g class="small">
+      <line class="dash" x1="95" y1="140" x2="95" y2="226" style="stroke:var(--muted)"/>
+      <line class="dash" x1="260" y1="140" x2="260" y2="226" style="stroke:var(--muted)"/>
+      <line class="dash" x1="590" y1="140" x2="590" y2="226" style="stroke:var(--muted)"/>
+      <line class="dash" x1="755" y1="140" x2="755" y2="226" style="stroke:var(--muted)"/>
+      <line class="dash" x1="1095" y1="140" x2="1095" y2="226" style="stroke:var(--muted)"/>
+    </g>
+    <text class="small" x="95" y="252" text-anchor="middle">request.json</text>
+    <text class="small" x="260" y="252" text-anchor="middle">brief.md</text>
+    <text class="small" x="590" y="252" text-anchor="middle">runs/, images/</text>
+    <text class="small" x="755" y="252" text-anchor="middle">options.json</text>
+    <text class="small" x="1095" y="252" text-anchor="middle">report.md</text>
+  </g>
+
+  <!-- 3 · the gates: the client decides, and the work stops until they have -->
+  <g data-step="3">
+    <rect class="ink-fill" x="350" y="50" width="150" height="86"/>
+    <text class="paper-text" x="366" y="86">gate</text>
+    <text class="paper-text" x="366" y="114" style="font-size:16px">approve brief?</text>
+    <rect class="ink-fill" x="845" y="50" width="150" height="86"/>
+    <text class="paper-text" x="861" y="86">gate</text>
+    <text class="paper-text" x="861" y="114" style="font-size:16px">which option?</text>
+    <line class="dash" x1="425" y1="140" x2="425" y2="226" style="stroke:var(--muted)"/>
+    <line class="dash" x1="920" y1="140" x2="920" y2="226" style="stroke:var(--muted)"/>
+    <text class="small" x="425" y="252" text-anchor="middle">decisions/</text>
+    <text class="small" x="425" y="274" text-anchor="middle">approve_brief</text>
+    <text class="small" x="920" y="252" text-anchor="middle">decisions/</text>
+    <text class="small" x="920" y="274" text-anchor="middle">choose_option</text>
+  </g>
+
+  <!-- 4 · what makes it a workflow -->
+  <g data-step="4">
+    <line class="ink" x1="20" y1="320" x2="1180" y2="320" style="stroke-width:1"/>
+    <text x="20" y="362">Steps: a tool or a skill each. Hand-offs: files. Gates: a person decides.</text>
+    <text class="small" x="20" y="396">Written once, in a skill. The same process for every request, and every number traceable to a receipt.</text>
+  </g>
+</svg>

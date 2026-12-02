@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="How the files you wrote become the page the client sees. A contract's input, in:floors from 1 to 80 whole, becomes a form field that only accepts 1 to 80. A workflow's gate, approve_brief, where the skill stops, becomes a question with two buttons: yes, go ahead, and no, change it. The project folder, with options.json, images and the report, becomes the page with three option cards, each with a picture and PASS or FAIL against the client's limits">
+  <defs>
+    <marker id="fm-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+  </defs>
+  <text class="small" x="20" y="28">what you wrote</text>
+  <text class="small" x="620" y="28">what the client sees</text>
+
+  <!-- 1 · a contract's input → a form field -->
+  <g data-step="1">
+    <rect class="hair" x="20" y="44" width="460" height="100"/>
+    <text x="36" y="80">tower.md · the contract</text>
+    <text class="small" x="36" y="112">in:floors · 1 to 80, whole</text>
+    <line class="ink" x1="486" y1="94" x2="614" y2="94" marker-end="url(#fm-ink)"/>
+    <text x="620" y="74">How many floors do you have in mind?</text>
+    <rect class="hair" x="620" y="90" width="150" height="44"/>
+    <text x="638" y="120">40</text>
+    <text class="small" x="786" y="120">from 1 to 80</text>
+  </g>
+
+  <!-- 2 · a gate → a question with buttons -->
+  <g data-step="2">
+    <rect class="hair" x="20" y="184" width="460" height="100"/>
+    <text x="36" y="220">the workflow · a gate</text>
+    <text class="small" x="36" y="252">approve_brief → stop</text>
+    <line class="ink" x1="486" y1="234" x2="614" y2="234" marker-end="url(#fm-ink)"/>
+    <text x="620" y="214">Has the brief understood you?</text>
+    <rect class="ink-fill" x="620" y="230" width="200" height="44"/>
+    <text class="paper-text" x="720" y="259" text-anchor="middle">Yes, go ahead</text>
+    <rect class="hair" x="836" y="230" width="200" height="44"/>
+    <text x="936" y="259" text-anchor="middle">No, change it</text>
+  </g>
+
+  <!-- 3 · the project folder → the page -->
+  <g data-step="3">
+    <rect class="hair" x="20" y="324" width="460" height="160"/>
+    <text x="36" y="360">projects/&lt;project&gt;/</text>
+    <text class="small" x="36" y="392">options.json · images/</text>
+    <text class="small" x="36" y="420">brief.md · report.md</text>
+    <line class="ink" x1="486" y1="404" x2="614" y2="404" marker-end="url(#fm-ink)"/>
+    <g>
+      <rect class="hair" x="620" y="324" width="176" height="160"/>
+      <rect x="620" y="324" width="176" height="90" style="fill:var(--sunk)"/>
+      <text x="636" y="444">A</text><text class="pass" x="780" y="444" text-anchor="end" style="fill:var(--pass);font-size:16px">PASS</text>
+      <rect class="hair" x="812" y="324" width="176" height="160"/>
+      <rect x="812" y="324" width="176" height="90" style="fill:var(--sunk)"/>
+      <text x="828" y="444">B</text><text x="972" y="444" text-anchor="end" style="fill:var(--fail);font-size:16px">FAIL</text>
+      <rect class="hair" x="1004" y="324" width="176" height="160"/>
+      <rect x="1004" y="324" width="176" height="90" style="fill:var(--sunk)"/>
+      <text x="1020" y="444">C</text><text x="1164" y="444" text-anchor="end" style="fill:var(--pass);font-size:16px">PASS</text>
+    </g>
+  </g>
+</svg>

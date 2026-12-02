@@ -402,8 +402,11 @@ async function contextWidget(root) {
 // data-kit="dice", or several kits in one prompt: data-kit="add,dice"
 // data-mode="manual": no prompt. A zip to download and unzip, and the kit folders to copy from, for copying by hand.
 // data-mode="zip": the zip only, with no prompt and no course-folder paths.
+// data-replace="tools/tower/tower.gh,tools/tower/tower.md": newer versions of course tools students already have;
+// the prompt asks to keep their copy under old/ and copy the new one.
 async function takeaway(root) {
-  const k = await getJSON(`/api/kits/${root.dataset.kit}`);
+  const replace = root.dataset.replace ? `?replace=${encodeURIComponent(root.dataset.replace)}` : "";
+  const k = await getJSON(`/api/kits/${root.dataset.kit}${replace}`);
   const mode = root.dataset.mode;
   if (mode === "manual" || mode === "zip") {
     const s = k.folder.length > 1 ? "s" : "";
