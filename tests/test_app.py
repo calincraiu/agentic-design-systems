@@ -1,4 +1,5 @@
 import io
+import re
 import zipfile
 
 import pytest
@@ -100,6 +101,20 @@ def test_two_kits_share_one_prompt_and_one_zip(client):
     assert client.get("/api/kits/add,nope").status_code == 404
 
 
+def test_a_newer_course_tool_is_swapped_in_and_the_old_one_kept(client):
+    plain = client.get("/api/kits/site").json()["prompt"]
+    assert "newer versions" not in plain and "leave mine alone" in plain
+    k = client.get("/api/kits/gh,measures,site,dumbo?replace=tools/tower/tower.gh,tools/tower/tower.md").json()
+    assert "newer versions of course tools" in k["prompt"] and "tools/tower/tower.gh, tools/tower/tower.md" in k["prompt"]
+    assert {"tools/grasshopper/runner.py", "tools/park_sun/park_sun.gh", "site/dumbo.3dm"} <= set(k["files"])
+    assert "old/tools/tower/tower.gh" in k["prompt"] and "leave mine alone" in k["prompt"]
+    assert client.get("/api/kits/site?replace=tools/nope.gh").status_code == 404
+    for deck in main.decks():
+        for s in main.deck_slides(deck):
+            for kits, replace in re.findall(r'data-kit="([^"]+)" data-replace="([^"]+)"', s["text"]):
+                assert client.get(f"/api/kits/{kits}?replace={replace}").status_code == 200, (s["file"], replace)
+
+
 # The look of the deck: layouts, notes, figures and the live preview ---------------------------------------
 
 
@@ -114,7 +129,7 @@ def test_slide_header_and_notes_are_split_out():
 
 
 def test_every_slide_declares_a_known_layout_and_place():
-    assert {"session-1", "session-2"} <= set(main.decks())
+    assert {"session-1", "session-2", "session-3"} <= set(main.decks())
     for deck in main.decks():
         for s in main.deck_slides(deck):
             assert s["text"].lstrip().startswith("<!-- layout:"), (deck, s["file"])

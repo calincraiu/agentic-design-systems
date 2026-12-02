@@ -28,6 +28,13 @@ Symptom: Ladybug components show "Failed to import ladybug… No module named la
 
 Then start Rhino again. To undo it, delete that settings file.
 
+## Students: before Session 3 (send a week ahead)
+
+- [ ] Everything from Session 2 still works: Rhino 8 or 9, the Rhino MCP in the Code tab, Ladybug.
+- [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`. It checks the new tools too.
+- [ ] Ask Claude, in the Code tab: "Do you have a pdf skill?" Note the answer. Nothing to install: the course works either way.
+- [ ] Bring your own folder from Session 2 if you have it. If you don't (or it's incomplete), that's fine: a new empty folder works, and the first task brings every tool and skill you need.
+
 ## Instructor: make the student copy
 
 Commit first: the zip contains only what's committed. Then:
@@ -77,5 +84,21 @@ On **Windows and a Mac**, and on **Rhino 8 and Rhino 9** (the kits are built in 
 - [ ] `tower-check` filled with the `park_sun` and `daylit` rows: `/tower-check` on a tower run gives a table of value, limit and PASS/FAIL, with receipts.
 - [ ] `/tower-in-rhino` with the wish: three variants, each checked by `tower-check`, revised at most once, a report with a "judged by eye" line, and `tower-check` never edited.
 - [ ] Ladybug on a Mac with Rhino 9: does the installer gap exist there too, and what fixes it?
+
+### Session 3 (a real site, workflows, the client page)
+
+On **Windows and a Mac**, Rhino 8 and 9 (built and checked on Rhino 9 on Windows only):
+
+- [ ] `/setup-course`: the appraisal line `Profit on cost: -14.3 %`, and the client page's server starting and stopping.
+- [ ] `site/dumbo.3dm` opens with File › Open in Rhino 8, in metres, with three named views (Aerial, From the river, From the park).
+- [ ] The updated `tools/tower/tower.gh` opens in Grasshopper on Rhino 8. Every test case in `tower.md` gives its expected output, old and new (corners, rotation, podium).
+- [ ] The take-away prompt on slide 6 (`gh`, `measures`, `site`, `dumbo`) works in an **empty folder**, and in a Session 2 folder: there it moves an existing `tools/tower/` to `old/tools/tower/`, copies the new one, updates `terraces.md`, and leaves the student's `tower-check` alone.
+- [ ] Restoring each of `dumbo.3dm`'s named views frames the site (the cameras are in the file, not only the names).
+- [ ] On DUMBO: `park_sun`, `neighbours_sun` and `river_view` with `city = New York` give the numbers in `session-3.md` "What to expect".
+- [ ] `tools/grasshopper/snapshot.py` saves a picture from each named view, on Windows **and on a Mac** (the Mac path falls back to `ViewCaptureToFile`: untested).
+- [ ] `/workflow-builder` for each of the three cards: the questions come one at a time, with choices; the skill it writes passes its own check (every gate stops).
+- [ ] One full run of a generated workflow, from pasted words to a report; then one through the page (`/client-page`), with a second browser window as the client.
+- [ ] `/client-page` in the **desktop app**: does it start the server in the background, and keep the session usable? Does the app's own browser pane open `127.0.0.1:8790`, or only the system browser?
+- [ ] The `pdf` skill: available in the desktop Code tab on a course account? If so, a run with a PDF in the pack.
 
 On your own machine, before releasing: `uv sync`, then `uv run pytest`. Rebuild the `.gh` files and the site after changing `scripts/make_gh.py`: in Rhino, through the MCP, `runpy.run_path(r"<repo>/scripts/make_gh.py")["main"]()`.

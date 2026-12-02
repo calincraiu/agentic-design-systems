@@ -1,6 +1,6 @@
 ---
 name: setup-course
-description: Sets up and checks a student's computer for the course. Installs uv, prepares the course app, tests the add, dice and tower tools, and (from Session 2) checks that Claude can reach Rhino, Grasshopper and Ladybug. Use when the student says setup, install, get started, or that something isn't working.
+description: Sets up and checks a student's computer for the course. Installs uv, prepares the course app, tests the add, dice and tower tools, (from Session 2) checks that Claude can reach Rhino, Grasshopper and Ladybug, and (from Session 3) checks the appraisal tool and the client page. Use when the student says setup, install, get started, or that something isn't working.
 ---
 
 # Setup
@@ -26,8 +26,12 @@ Get this computer ready for the course, explaining each step in one plain senten
      runner["run"](r"<this folder>/kits/sum/tools/sum/sum.gh", {"a": 1, "b": 2}, __rhino_doc__, receipt=False)
      ```
    - **Ladybug.** Send the same script with the last line changed to `runner["run"](r"<this folder>/kits/measures/tools/park_sun/park_sun.gh", {"city": "London"}, __rhino_doc__, bake=False, receipt=False)`. A `location` line starting `London, lat:51.51` means Ladybug works (warnings about missing geometry are expected). An error saying "No module named ladybug" on **Rhino 9** is the known Ladybug installer gap: point the student to the Ladybug section of the setup checklist.
-6. **Summary.** Give a short checklist of what works and anything still to fix. If everything works, tell the student to type `/start-course` to open the course app.
+6. **Session 3 tools.**
+   - **Appraisal.** Run `uv run kits/workflow/tools/appraisal.py --gfa 4800`. The last line should be `Profit on cost: -14.3 %`.
+   - **Client page.** Run `uv run kits/client-page/tools/client_page/serve.py --port 8799 --no-browser --folder <a new empty folder in the system's temporary folder>` in the background. Wait for its line `Client page: http://127.0.0.1:8799`, then stop it. If the port is taken, try 8798.
+   - **pdf skill.** Say whether you have a skill called `pdf`. Nothing to install: the course works without it.
+7. **Summary.** Give a short checklist of what works and anything still to fix. If everything works, tell the student to type `/start-course` to open the course app.
 
 ## Rules
 
-- Don't create or edit files in this folder. Running the steps above is all setup needs. The Rhino checks pass `receipt=False`, so they leave nothing behind.
+- Don't create or edit files in this folder. Running the steps above is all setup needs. The Rhino checks pass `receipt=False`, so they leave nothing behind, and the client page check uses a temporary folder.

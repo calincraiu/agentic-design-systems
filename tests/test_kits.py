@@ -31,7 +31,7 @@ def test_kit_settings_are_identical_so_copying_a_second_kit_is_harmless():
 
 def test_every_tool_declares_its_dependencies_inline():
     for tool in KITS.glob("*/tools/**/*.py"):
-        if tool.name in ("drawing.py", "gallery.py", "runner.py"):  # plumbing; runner.py runs inside Rhino
+        if tool.name in ("drawing.py", "gallery.py", "runner.py", "snapshot.py"):  # plumbing; these two run in Rhino
             continue
         assert tool.read_text(encoding="utf-8").startswith("# /// script"), tool
 
@@ -164,3 +164,159 @@ def test_no_kit_holds_a_tool_students_build_themselves():
     assert not (KITS / "gh" / "tools" / "sum").exists()
     assert (KITS / "sum" / "tools" / "sum" / "sum.gh").exists()  # the reference copy, a kit of its own
     assert not list(KITS.glob("*/tools/daylit"))
+
+# Session 3 ---------------------------------------------------------------------
+
+
+def test_the_tower_contract_quotes_the_session_3_cases_checked_in_rhino():
+    """corners, rotation, podium_floors, fit and setback were checked in Rhino (Rhino 9) with these cases; at 0 (fit
+    false) they change nothing."""
+    contract = (KITS / "site" / "tools" / "tower" / "tower.md").read_text(encoding="utf-8")
+    for name in ("`in:corners`", "`in:rotation`", "`in:podium_floors`", "`in:fit`", "`in:setback`", "`out:far`",
+                 "`out:plot_m2`", "`out:podium_m2`", "`out:clipped_m2`"):
+        assert name in contract, name
+    for case, expected in [("`corners = 0.5`", "`gfa_m2 = 4542.48`"), ("corners = 1`", "`gfa_m2 = 98.54`"),
+                           ("`width = 20, depth = 20, corners = 1`", "`gfa_m2 = 3769.91`"),
+                           ("`width = 34, depth = 34, corners = 0.9`", "`beyond_plot_m = 2`"),
+                           ("`rotation = 30`", "`gfa_m2 = 4800`"), ("rotation = 45`", "`beyond_plot_m = 2.68`"),
+                           ("`podium_floors = 2`", "`podium_m2 = 1800`, `far = 7.33`"),
+                           ("`fit = true, width = 34`", "`gfa_m2 = 7200`, `clipped_m2 = 960`, `beyond_plot_m = 0`"),
+                           ("`fit = true, setback = 2`", "`clipped_m2 = 0`"),
+                           ("`fit = true, setback = 5, width = 24, depth = 24`", "`clipped_m2 = 2112`"),
+                           ("lean = 40, lean_dir = 90`", "`height_m = 35`, `clipped_m2 = 1236.84`")]:
+        row = next((line for line in contract.splitlines() if case in line), "")
+        assert expected in row, (case, row)
+
+
+def test_appraisal_passes_its_contract_and_defaults_to_the_developers_numbers(tmp_path):
+    tool = KITS / "workflow" / "tools" / "appraisal.py"
+    contract = (KITS / "workflow" / "tools" / "appraisal.md").read_text(encoding="utf-8")
+    card = (KITS / "workflow" / "clients" / "developer.md").read_text(encoding="utf-8")
+    first = run(tmp_path, str(tool), "--gfa", "4800").stdout
+    assert "Sellable area: 3840 m2" in first and "Flats: 48" in first and "Profit: $-10.9m" in first
+    assert "Profit on cost: -14.3 %" in first
+    assert "Profit on cost: 46.0 %" in run(tmp_path, str(tool), "--gfa", "16000").stdout
+    third = run(tmp_path, str(tool), "--gfa", "20000", "--efficiency", "0.7").stdout
+    assert "Flats: 175" in third and "Profit on cost: 36.0 %" in third
+    assert "Profit on cost: 109.2 %" in run(tmp_path, str(tool), "--gfa", "4800", "--land-cost", "0").stdout
+    assert run(tmp_path, str(tool), "--gfa", "5000", "--efficiency", "1.2").returncode == 2
+    for figure in ("-14.3 %", "46.0 %", "36.0 %", "109.2 %"):
+        assert figure in contract, figure
+    for assumption in ("$45,000,000", "$6,500 per m²", "$17,000 per m²", "| 0.8 |", "| 80 m² |"):
+        assert assumption in card, assumption
+    code = tool.read_text(encoding="utf-8")
+    for default in ("default=0.8", "default=80", "default=6500", "default=17000", "default=45_000_000"):
+        assert default in code, default
+
+
+def serve_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("serve", KITS / "client-page" / "tools" / "client_page" / "serve.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_client_page_writes_only_requests_and_answers_to_open_gates(tmp_path):
+    import json
+    from datetime import datetime
+    s = serve_module()
+    assert s.make_slug("developer", "River tower!", datetime(2026, 12, 8, 10, 15)) == "20261208-1015-developer-river-tower"
+    assert s.write_request(tmp_path, "developer", "x", {"wish": "  "})[0] == 400
+    code, reply = s.write_request(tmp_path, "developer", "River tower", {"wish": "Many flats", "floors_in_mind": 40})
+    assert code == 201
+    project = reply["project"]
+    folder = tmp_path / "projects" / project
+    assert json.loads((folder / "request.json").read_text(encoding="utf-8"))["answers"]["floors_in_mind"] == 40
+    assert s.list_projects(tmp_path)[0]["stage"] == "request" and not (folder / "status.json").exists()
+    assert s.write_decision(tmp_path, project, "approve_brief", "yes")[0] == 409  # no gate open yet
+    gate = {"id": "approve_brief", "question": "?", "choices": [{"id": "yes"}, {"id": "no"}]}
+    (folder / "status.json").write_text(json.dumps({"stage": "brief", "gate": gate}), encoding="utf-8")
+    assert s.list_projects(tmp_path)[0]["waiting"]
+    assert s.write_decision(tmp_path, project, "choose_option", "A")[0] == 409  # not the open gate
+    assert s.write_decision(tmp_path, project, "approve_brief", "maybe")[0] == 400
+    assert s.write_decision(tmp_path, project, "approve_brief", "yes", "Fine")[0] == 201
+    assert s.write_decision(tmp_path, project, "approve_brief", "no")[0] == 409  # answered once, for good
+    state = s.project_state(tmp_path, project)
+    assert state["open_gate"] is None and state["decisions"]["approve_brief"]["choice"] == "yes"
+    assert s.project_dir(tmp_path, "..") is None and s.project_state(tmp_path, "../x") is None
+
+
+def test_the_workflow_and_the_page_agree_on_the_project_files():
+    contract = (KITS / "workflow" / "projects" / "README.md").read_text(encoding="utf-8")
+    builder = (KITS / "workflow" / ".claude" / "skills" / "workflow-builder" / "SKILL.md").read_text(encoding="utf-8")
+    serve = (KITS / "client-page" / "tools" / "client_page" / "serve.py").read_text(encoding="utf-8")
+    page = (KITS / "client-page" / "tools" / "client_page" / "page.html").read_text(encoding="utf-8")
+    for name in ("request.json", "status.json", "decisions/", "options.json", "brief.md", "report.md", "pack.pdf", "images/"):
+        assert name in contract and name in builder and name in serve, name
+    for gate in ("approve_brief", "choose_option", "approve_pack"):
+        assert gate in builder, gate
+    assert "choose_option" in page  # the page marks the chosen option
+    for key in ('"results"', '"limit"', '"pass"', '"receipt"', '"images"'):
+        assert key in contract, key
+
+
+def test_the_reference_developer_page_asks_what_the_reference_workflow_reads():
+    import json
+    import re
+    solutions = KITS.parent / "instructor" / "solutions" / "developer-workflow"
+    skill = (solutions / "SKILL.md").read_text(encoding="utf-8")
+    request = skill.split("## Request")[1].split("##")[0]
+    names = re.findall(r"^\| `(\w+)` \|", request, re.M)
+    page = json.loads((solutions / "page.json").read_text(encoding="utf-8"))
+    assert names and [f["name"] for f in page["fields"]] == names
+
+
+def test_the_client_cards_limits_name_real_outputs():
+    import re
+    outputs = set()
+    for contract in KITS.glob("*/tools/*/*.md"):
+        outputs |= set(re.findall(r"`out:(\w+)`", contract.read_text(encoding="utf-8")))
+    for card in (KITS / "workflow" / "clients").glob("*.md"):
+        limits = card.read_text(encoding="utf-8").split("## Their limits")[1]
+        for row in re.findall(r"^\| (.+?) \|", limits, re.M)[2:]:
+            name = re.match(r"`(\w+)`", row)
+            assert (name and name[1] in outputs) or "appraisal.py" in row, (card.name, row)
+
+
+def test_the_dumbo_site_data_is_sane():
+    import json
+    site = json.loads((KITS.parent / "scripts" / "data" / "dumbo.json").read_text(encoding="utf-8"))
+
+    def area(ring):
+        return sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1])) / 2
+
+    def moment(ring, i):  # area x centroid, along x (i = 0) or y (i = 1)
+        return sum((p[i] + q[i]) * (p[0] * q[1] - q[0] * p[1]) for p, q in zip(ring, ring[1:] + ring[:1])) / 6
+
+    plot = site["plot"]
+    assert all(area(r) > 0 for r in plot + site["park"] + site["river"])  # anticlockwise, as daylit needs
+    total = sum(area(r) for r in plot)
+    cx, cy = (sum(moment(r, i) for r in plot) / total for i in (0, 1))
+    assert 1700 < total < 1800 and abs(cx) < 0.5 and abs(cy) < 0.5  # the plot's centre is the origin
+    xs = [x for r in plot for x, _ in r]
+    ys = [y for r in plot for _, y in r]
+    assert 35 < max(xs) - min(xs) < 40 and 64 < max(ys) - min(ys) < 69
+    assert 5000 < sum(area(r) for r in site["park"]) < 10000
+    kinds = [b["kind"] for b in site["buildings"]]
+    assert 4 <= kinds.count("neighbours") <= 12 and all(b["height"] > 0 for b in site["buildings"])
+    assert len(site["river_views"]) == 7
+    sources = (KITS / "dumbo" / "site" / "SOURCES.md").read_text(encoding="utf-8")
+    assert "5zhs-2jue" in sources and "MapPLUTO" in sources and "OpenStreetMap" in sources
+    assert (KITS / "dumbo" / "site" / "dumbo.3dm").exists()
+
+
+def test_a_file_in_two_kits_is_the_same_file():
+    """Copying a second kit must never quietly change a file the first one brought."""
+    seen = {}
+    for path in KITS.glob("*/**/*"):
+        if path.is_file() and "__pycache__" not in path.parts:
+            rel = Path(*path.relative_to(KITS).parts[1:])  # its path inside the kit, as copied into a student's folder
+            data = path.read_bytes()
+            assert seen.setdefault(rel.as_posix(), data) == data, rel
+    assert [p.parent.parent.parent.name for p in KITS.glob("*/tools/tower/tower.gh")] == ["site"]
+
+
+def test_no_kit_holds_a_workflow_students_make_themselves():
+    assert not list(KITS.glob("*/.claude/skills/*-workflow"))
+    assert not list(KITS.glob("*/tools/client_page/page.json"))  # /client-page writes it in their folder

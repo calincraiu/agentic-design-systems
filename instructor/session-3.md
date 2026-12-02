@@ -1,0 +1,129 @@
+# Session 3: instructor notes
+
+**Aim.** Students can build a **workflow** for someone else: a skill that runs tools and skills in a fixed order (steps), leaves a file for the next step (hand-offs), and stops where the client decides (gates). Then they can put a page in front of it. By the end, their folder holds the Session 2 chain on a real site, a `<client>-workflow` skill made with `/workflow-builder`, one project run to a report, and a client page that a partner has used.
+
+**The thread.** Sessions 1 and 2: the student was the client. Today someone else is, and they never see Claude. The three parts answer three questions:
+
+> Does my chain work on a real site? (Part 1) → Can I make it serve someone else? (Part 2) → Can they use it without me in the chat? (Part 3)
+
+The lens throughout is **contracts**. Layer names let the measures move to a new site unchanged (Part 1). Tool contracts are what the workflow builder puts on the shelf (Part 2). `projects/README.md` is what lets the page and the workflow work together without ever talking (Part 3).
+
+**The slide notes are for students.** Everything meant only for you is below.
+
+## Before the session
+
+- [ ] Students received the **before Session 3** list in `setup-checklist.md`. It's the Session 2 setup, plus checking for a `pdf` skill. Nothing from their Session 2 folder is needed: slide 6's take-away brings every tool and skill, so a student who missed Session 2 (or never filled in `tower-check`) can start from an empty folder.
+- [ ] **New course zip** (`uv run scripts/package.py`): the `dumbo`, `workflow` and `client-page` kits and the updated tower are in it.
+- [ ] **Your demo folder for Part 2.** Start from an empty folder. Take the `gh`, `measures`, `site` and `dumbo` kits (slide 6's take-away), the `tool-spec` kit (for `/tool-builder`), and from the `workflow` kit **only** `clients/`, `projects/README.md`, `tools/grasshopper/snapshot.py` and `tools/appraisal.md`. Leave `appraisal.py` out: you build it live. Keep `instructor/solutions/developer-workflow/SKILL.md` to hand as the fallback.
+- [ ] **Rehearse the demo once, end to end**, with a colleague as the developer. Note how long the three options take to build and measure. Then rehearse the Part 3 seat swap with the reference `page.json` (`instructor/solutions/developer-workflow/page.json`).
+- [ ] **Prepared runs, as a fallback.** Keep one finished project folder (`projects/<project>/` with brief, images, `options.json` and report) from the rehearsal. If Rhino or the room is slow, show that instead of waiting.
+- [ ] **The `pdf` skill.** In the desktop Code tab, ask "Do you have a pdf skill?". If not, the workflows still work: the pack is the report alone. Note the answer for the room.
+- [ ] **The `dumbo.3dm` file**: open it once in Rhino 8 and 9. Check that the named views (Aerial, From the river, From the park) are in the Named Views panel **and that restoring each one frames the site**. An earlier build wrote them without cameras; `make_gh.py` now checks this when it writes the file.
+
+## Run-sheet (about 4 h)
+
+| Time | Slides | Activity | Where |
+|---|---|---|---|
+| 0:00–0:15 | 1–3 | Title; outline; "Who's the client now?" | App |
+| 0:15–0:30 | 4–5 | **Part 1** section: the DUMBO site, step by step; open data, the same layer names | App |
+| 0:30–0:55 | 6 | Take `gh` + `measures` + `site` + `dumbo`; a tower with the new options; `park_sun` measures it with London's sun; measure again with New York's | Their folder + Rhino |
+| 0:55–1:15 | 7–9 | **Part 2** section (three towers, three clients); the three client cards; what makes a workflow | App |
+| 1:15–1:55 | 10 | **Demo: you build the developer workflow live** | Your folder + Rhino |
+| 1:55–2:00 | 11 | A way of working is a skill too | App |
+| 2:00–2:35 | 12 | **Pairs: `/workflow-builder` for a client, and one run** | Their folder + Rhino |
+| 2:35–2:50 | | Break (runs can keep going) | |
+| 2:50–3:10 | 13–15 | **Part 3** section (the real page); the contract becomes the form; demo of the developer's page and one live change | App + your folder |
+| 3:10–3:40 | 16 | **Pairs: `/client-page`, swap seats, one change** | Their folder + browser |
+| 3:40–3:55 | 17 | Crit | App + their pages |
+| 3:55–4:00 | 18–19 | The system, and the take-home; end | App |
+
+**If you're behind:**
+- Cut 15: show your page in passing at the start of 16.
+- In the demo, show the gap and open the contract, then copy `appraisal.py` from the `workflow` kit ("here's one I made earlier") instead of building it.
+- Let pairs finish their Part 2 run during the break.
+
+Keep 12 (their workflow) and 16 (the seat swap): they are the authorship and the payoff.
+
+## Slide by slide
+
+| # | Slide | Do / say | Watch for |
+|---|---|---|---|
+| 1 | Title | The picture is the real site from the East River, with the tower they build first. Leave it at that. | |
+| 3 | Who's the client? | Ask: "In Sessions 1 and 2, who read the report?" (They did.) "Today the person who reads it can't open a skill." | |
+| 4 | Part 1 | Press `→` four times: plot, park, river, neighbours, bridge. Point at the L-shaped plot: "narrower than the square you had. Real lots aren't squares." | |
+| 5 | Open data, same layer names | Scroll `SOURCES.md` to its Layers table: "same layer names as Session 2's site, so the measures work unchanged. Layer names are part of a contract." | |
+| 6 | A tower and a measure | Walk the room. When a few have run `park_sun`, ask the room: "Which city's sun did it use?" Let them find `location = London` in the receipt. | The take-away moved an old tower to `old/`: expected. A 30 × 30 m podium means `plot` was left out. `beyond_plot_m` of about 1 on a 20 m wide tower: it reaches into the Clocktower; the lot is narrow, 17 m fits, or ask for `fit = true`. Claude noticing New York before running: fine, have them run London too. Students with a filled-in `tower-check` from Session 2: its sun rows say London too; they change them themselves (the skill forbids Claude to). |
+| 7 | Part 2 | Three towers from the river, one per client. "Same site, same tools. Which one is right?" Don't give the numbers. | |
+| 8 | Three clients | Press `→` three times, one client each, and read their quote. Then read across the rows: different decisions, different limits on the same numbers (park sun: 3 % for the planner, 2 % for the neighbours). Don't give the tower numbers yet: they find the tension themselves in 12. | |
+| 9 | What makes it a workflow | Press `→` four times. Stop on the gates: "Everything between two gates is the agent's. Choosing where the gates go is a design decision." | |
+| 10 | **Demo** | In your demo folder (see Before the session), unscripted. Say out loud what you're doing at each of the five steps. Ask Claude to show the shelf and map the developer card onto it *before* writing anything, and let it find that nothing measures money. Then `/tool-builder` on `tools/appraisal.md` (2–3 min, runs 5 test cases). Write the workflow with Claude, with gates `approve_brief` and `choose_option`, and run it with a student typing the developer's words and answering at the gates. **Fix at least one thing live** (likely: which named view, what happens on "no"). | Claude computing money itself before the tool exists: point it out ("this is the gap"). The run taking long: talk through the brief while it builds; show your prepared project if needed. |
+| 11 | Process as skill | "Everything I just did, in order, is now a skill. It asks you the decisions; you make them." Ask everyone to check: "Do you have a pdf skill?" | |
+| 12 | Build your workflow | Pairs pick different cards: aim for all three in the room. Walk the room during the builder's questions: check they read the limits before keeping them. During the run, check the brief stopped at a gate. | The builder stops and names a kit: the pair skipped slide 6's take-away; take it now. Answering a gate in the chat without saying the client gave it: Claude may refuse to write a decision. Fine: the rule is working. A workflow that runs past a gate: have Claude fix that step, then rerun. Nothing passes (planner, neighbours): say it's a finding. The developer's workflow passes everything: ask what the developer *isn't* told. |
+| 13 | Part 3 | The real page, waiting at a gate. "The two sides never talk. They share a folder." | |
+| 14 | Contract → form | Press `→` three times. On step 1: "the page refuses 81 floors the same way the runner refuses it." | |
+| 15 | Demo: the page | `/client-page` in your demo folder, open the page, send a request from the browser, run your workflow, answer the gate in the browser. Then ask Claude for one visible change (a chart of floor area against park sun from `options.json`) and reload. | The server blocks the session it runs in: `/client-page` starts it in the background. Port taken: 8791. |
+| 16 | Swap seats | The partner moves to the browser and doesn't touch the chat. Walk the room asking clients: "What can you decide here? What can't you?" | The page shows the request but nothing happens: the designer hasn't run the workflow yet. The page says "isn't open any more": the client pressed twice, or the workflow moved on. Reload. |
+| 17 | Crit | Two or three pairs, both questions. Push on the second: the stance, the strategies and the brief's reading of the client's words were all the agent's choices, inside the skill. | |
+| 18 | The system | The whole map: the only time it's shown. The take-home is an unexpected request: it tests the workflow's questions and gates. | |
+
+## What to expect
+
+Measured with the kits in Rhino 9 on `dumbo.3dm`, with `city = New York` and `context = layer:Site::Neighbours`, with towers lined up with the street (`rotation = -3`), on `plot = layer:Site::Plot`:
+
+**A 17 × 24 m tower** (about the widest that fits the lot):
+
+| Floors | Height | Floor area | Profit on cost | Park sun lost | Neighbours' sun lost |
+|---|---|---|---|---|---|
+| 8 | 28 m | 3,264 m² | (loss) | 0 % | 0.7 % |
+| 12 | 42 m | 4,896 m² | (loss) | 0.49 % | 1.36 % |
+| 16 | 56 m | 6,528 m² | 1.5 % | 1.14 % | 2.1 % |
+| 20 | 70 m | 8,160 m² | 13.2 % | 1.74 % | 2.94 % |
+| 24 | 84 m | 9,792 m² | 22.6 % | 2.28 % | 4.14 % |
+| 28 | 98 m | 11,424 m² | 30.3 % | 2.83 % | 5.23 % |
+| 32 | 112 m | 13,056 m² | 36.7 % | 3.36 % | 5.67 % |
+| 40 | 140 m | 16,320 m² | 46.9 % | 4.35 % | 5.79 % |
+
+**What it means for each client:**
+- **The developer** needs about 9,300 m² (about 23 floors) for 20 % profit on cost.
+- **The planner** allows up to about 24 floors. Their neighbours' limit (5 %) binds before the park's (3 %).
+- **The neighbours** allow about 20 floors (park under 2 %, neighbours under 3 %).
+
+So the developer and planner overlap only around 24 floors, and a plain tower can't satisfy both the neighbours and the developer. A podium is the different idea: **16 floors on a 2-floor podium** (10,040 m², 63 m) loses 1.45 % of the park's sun and 2.77 % of the neighbours', has a 1,348 m² roof, and makes 23.8 % profit on cost. It meets the neighbours' card and the developer's.
+
+**Other shapes:**
+
+| Tower | Floor area | Height | FAR | Park sun lost | Neighbours' sun lost | Largest terrace | Profit on cost |
+|---|---|---|---|---|---|---|---|
+| 30 floors on a 4-floor podium | 19,264 m² | 119 m | 10.97 | 3.7 % | 6.3 % | 1,348 m² | 53.9 % |
+| 14 floors on a 6-floor podium | 16,248 m² | 70 m | 9.25 | 2.68 % | 3.84 % | 1,348 m² | 46.7 % |
+| 20 floors on an 8-floor podium, `corners = 0.5`, 17 × 26 m | 22,579 m² | 98 m | 12.86 | 4.26 % | 6.52 % | 1,330 m² | 60.1 % |
+| 55 floors, `twist = 60`, `taper = 0.85`, `corners = 0.6`, 17 × 22 m | 16,587 m² | 192.5 m | 9.45 | 4.39 % | 4.42 % | 1 m² | 47.6 % |
+
+All of these are inside the plot (`beyond_plot_m = 0`) except the twisted one (0.95 m, into the Clocktower); with `fit = true` it stays inside.
+
+**Other numbers worth knowing:**
+- The default 20 × 20 m tower pokes 1.04 m beyond the plot, into the Clocktower (about 470 m³ of overlap). `fit = true` cuts it back: 141.5 m² off, `beyond_plot_m = 0`.
+- The Clocktower's footprint used to overlap the plot by 33 m² (two surveys); `make_gh.py` now trims it at the lot line, so a podium meets it along a shared wall. The sun numbers here were measured after that change (December 2026).
+- The 80-floor tower takes only 5.08 % of the park's sun. The New York sun is higher than London's, and the park (7,583 m²) is big.
+- With London's sun (slide 6, first run), slide 6's tower (30 floors, 17 × 24 m, `corners = 0.5`, on a 4-floor podium) takes 6.06 % of the park's sun; with New York's, 3.37 %. The 24-floor tower takes 4.59 % of the park's sun instead of 2.28 %, and 4.01 % of the neighbours' instead of 4.14 %. The surprise isn't a crash: it's numbers about the wrong sky, which could fail (or pass) a limit for the wrong reason.
+
+**Timings:**
+
+| Run | Time |
+|---|---|
+| Tower | under a second |
+| `park_sun`, `neighbours_sun` | about 6 s each |
+| `river_view` | under a second |
+| `terraces` | under a second |
+
+A workflow run with three options and three measures each is about 12 tool runs, each asking for permission in Rhino: 10–15 minutes including Claude's writing.
+
+## Likely problems
+
+- **The named views are missing**, so `snapshot.py` says it used the Perspective view as it was. The site was imported, not opened: File › Open `site/dumbo.3dm`.
+- **A picture shows the wrong tower.** The snapshot was taken after a later run; the runner shows only the newest run of each tool. The workflow's step 4 says to take each picture straight after its run.
+- **`appraisal.py` prompts for permission.** It shouldn't: `uv run tools/*` is allowed in the kits' `settings.json`. If the student's folder has an older `settings.json` from Session 1, that's the difference; allow it.
+- **`/client-page` finds no workflow.** The workflow skill has no `## Request` section. It was written by hand, not with `/workflow-builder`. Run `/workflow-builder` again, or add the section.
+- **The page doesn't change after a gate.** The workflow didn't write `status.json` with the gate. Ask Claude to follow the workflow's step for that gate.
+- **Two pages on one computer** (two pairs sharing a laptop): the second gets port 8791.
+- **Mac: a snapshot fails to save.** `snapshot.py` falls back to Rhino's `ViewCaptureToFile` command. Untested on a Mac: check it in the dry run.
