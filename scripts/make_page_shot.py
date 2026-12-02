@@ -68,13 +68,13 @@ people remember on the skyline, and a scheme that makes money.
 height and profit on cost.
 """
 IMG = ROOT / "app" / "static" / "img"
-OPTIONS = [  # (id, label, idea, picture, floors, area, height, profit)
-    ("A", "A: quiet slab", "Twenty-four floors, lined up with Plymouth Street: the most area with the least fuss.",
-     "planner-24-floors.png", 24, 9792.0, 84.0, 18.4),
-    ("B", "B: river landmark", "Forty floors on a four-storey podium, its corners cut so it reads slim from the river.",
-     "developer-40-floors-on-a-podium.png", 40, 15870.5, 140.0, 24.1),
+OPTIONS = [  # (id, label, idea, picture, floors, area, height, profit): real towers, measured with the kits' tools
+    ("A", "A: quiet slab", "Twenty floors, lined up with Plymouth Street: the plainest block the lot takes.",
+     "floors-20.png", 20, 8160.0, 70.0, 13.2),
+    ("B", "B: river landmark", "Forty floors on a four-storey podium, its corners rounded so it reads slim from the river.",
+     "developer-40-floors-on-a-podium.png", 40, 22724.1, 154.0, 60.4),
     ("C", "C: stepped terraces", "Sixteen floors on a two-storey podium: lower, with a public roof on the podium.",
-     "neighbours-16-floors-on-a-podium.png", 16, 7056.0, 56.0, 12.7),
+     "neighbours-16-floors-on-a-podium.png", 16, 10040.2, 63.0, 23.8),
 ]
 
 

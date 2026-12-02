@@ -228,3 +228,36 @@ def test_task_slides_show_time_and_pairs_badges_but_not_the_chip_twice(client):
     assert 'class="badge">in pairs' in html and html.count('class="chip where-') == 1   # only in the title block
     assert html.count("badge") >= 2
 
+
+
+def test_clients_widget_data_matches_the_cards_and_the_tools():
+    """Session 3's "Which tower is right?": the limits are the cards' own, every row has its picture, and the money
+    is what appraisal.py says for that floor area (the sun numbers come from Rhino; see make_dumbo_images.py)."""
+    import json
+    import subprocess
+    import sys
+    data = json.loads((main.ROOT / "app" / "static" / "data" / "dumbo-towers.json").read_text(encoding="utf-8"))
+    metric_of = {"park_sun": "park_sun_lost", "neighbours_sun": "neighbours_sun_lost", "largest_terrace_m2":
+                 "largest_terrace_m2", "beyond_plot_m": "beyond_plot_m", "far": "far", "appraisal.py": "profit_on_cost"}
+    op_of = {"less than": "<", "at most": "<=", "at least": ">=", "": "<="}
+    cards = main.ROOT / "kits" / "workflow" / "clients"
+    assert {c["id"] for c in data["clients"]} == {p.stem for p in cards.glob("*.md")}
+    for client in data["clients"]:
+        table = (cards / f"{client['id']}.md").read_text(encoding="utf-8").split("## Their limits")[1]
+        want = set()
+        for what, limit in re.findall(r"^\| (.+?) \| (.+?) \|", table, re.M)[1:]:  # after the header row
+            metric = next(m for key, m in metric_of.items() if key in what)
+            rule, value = re.match(r"(less than|at most|at least|)\s*([\d.]+)", limit).groups()
+            want.add((metric, op_of[rule], float(value)))
+        assert {(l["metric"], l["op"], float(l["value"])) for l in client["limits"]} == want, client["id"]
+    rows = data["rows"]
+    assert len({(r["floors"], r["podium_floors"]) for r in rows}) == len(rows)
+    floors, podiums = {r["floors"] for r in rows}, {r["podium_floors"] for r in rows}
+    assert len(rows) == len(floors) * len(podiums)  # a full grid: every slider position has a tower
+    for r in rows:
+        assert (main.ROOT / "app" / "static" / "img" / f"{r['image']}.png").is_file(), r["image"]
+        assert all(l["metric"] in r for c in data["clients"] for l in c["limits"])
+    for r in rows[::5]:
+        out = subprocess.run([sys.executable, str(main.ROOT / "kits" / "workflow" / "tools" / "appraisal.py"),
+                              "--gfa", str(r["gfa_m2"])], capture_output=True, text=True, check=True).stdout
+        assert float(re.search(r"Profit on cost: (-?[\d.]+)", out)[1]) == r["profit_on_cost"], r["image"]
