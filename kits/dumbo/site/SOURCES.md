@@ -16,7 +16,9 @@ Open `dumbo.3dm` with **File › Open**, not Import: it is in metres, and import
 | `Site::Context` | 47 buildings further away, up to 260 m from the plot. Drawn for the picture; give them to a measure as context if you want them to cast shadows too |
 | `Site::Bridge` | The Manhattan Bridge's deck, **approximate** (see below) |
 
-Named views (in Rhino's Named Views panel, or `-_NamedView _Restore`): **Aerial**, **From the river**, **From the park**.
+Named views (in Rhino's Named Views panel, or `-_NamedView _Restore`): **Aerial**, **From the river**, **From the park**. `tools/grasshopper/snapshot.py` also takes a **Plan**, looking straight down on the plot and the park.
+
+`plan.svg` is the same site on plan, drawn from the same data, for the client page to show before anyone has asked for anything.
 
 ## Things to know
 

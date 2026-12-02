@@ -211,6 +211,7 @@ def main():
           f"park {sum(area(r) for r in park):.0f} m2, river {sum(area(r) for r in river):.0f} m2, {counts}")
     print(f"origin {lat0:.6f}, {lon0:.6f}")
     figure()
+    plan()
 
 
 FIGURE = ROOT / "slides" / "figures" / "dumbo.svg"
@@ -287,6 +288,85 @@ def figure():
     print(f"wrote {FIGURE.relative_to(ROOT).as_posix()}")
 
 
+PLAN = ROOT / "kits" / "dumbo" / "site" / "plan.svg"
+
+
+def plan():
+    """kits/dumbo/site/plan.svg: the site on plan for the client page, before anyone has asked for anything.
+    The same drawing as the slide figure, standalone (its styles inside, nothing revealed in steps), closer in,
+    and labelled for a client: the plot's size, the street, the park, the river, the bridge, the tallest neighbour.
+    The plot is drawn in snapshot.py's highlight colour, the colour each option's tower has in its pictures."""
+    site = json.loads(OUT.read_text(encoding="utf-8"))
+    scale, x0, x1, y0, y1 = 2.5, -160, 160, -80, 220  # 2.5 px per metre
+    w, h = (x1 - x0) * scale, (y1 - y0) * scale
+
+    def xy(x, y):
+        return (x - x0) * scale, (y1 - y) * scale
+
+    def pts(ring):
+        return " ".join("%.1f,%.1f" % xy(x, y) for x, y in ring)
+
+    def at(x, y):
+        return 'x="%.0f" y="%.0f"' % xy(x, y)
+
+    def poly(ring, style):
+        return f'<polygon points="{pts(ring)}" style="{style}"/>'
+
+    near = [b for b in site["buildings"] if b["kind"] == "neighbours"]
+    far = [b for b in site["buildings"] if b["kind"] == "context"]
+    tallest = max(near, key=lambda b: b["height"])
+    plot_area = sum(abs(area(r)) for r in site["plot"])
+    park_area = sum(abs(area(r)) for r in site["park"])
+    tx, ty = centroid(tallest["ring"])
+    heights = "".join(f'<text {at(*centroid(b["ring"]))} class="s" text-anchor="middle">{b["height"]:.0f} m</text>'
+                      for b in near if b["height"] > 20 and b is not tallest)
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" role="img" aria-label="Plan of the plot on Plymouth Street, DUMBO, Brooklyn, north up, to scale. The L-shaped plot, {plot_area:,.0f} square metres, about 37 by 67 metres. Across Plymouth Street to the north, Brooklyn Bridge Park, and beyond it the East River. Around the plot, old warehouse buildings; the tallest, the Clocktower, is {tallest['height']:.0f} metres. The Manhattan Bridge passes to the east.">
+  <!-- Drawn by plan() in scripts/make_site_nyc.py from scripts/data/dumbo.json: {scale} px per metre, origin = the plot's centre -->
+  <style>
+    text {{ font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #3a3d42;
+           paint-order: stroke; stroke: #f7f6f3; stroke-width: 4px; stroke-linejoin: round; }}
+    .s {{ font-size: 12px; fill: #6a6f76; }}
+    .big {{ font-size: 20px; font-weight: 650; fill: #b4562c; }}
+  </style>
+  <defs><clipPath id="frame"><rect width="{w:.0f}" height="{h:.0f}"/></clipPath></defs>
+  <rect width="{w:.0f}" height="{h:.0f}" fill="#f7f6f3"/>
+  <g clip-path="url(#frame)">
+    {"".join(poly(r, "fill:#d3e3ef") for r in site["river"])}
+    {"".join(poly(r, "fill:#dcebd3;stroke:#6f9a5f;stroke-width:1.5") for r in site["park"])}
+    {"".join(poly(b["ring"], "fill:#e3e2df;stroke:#c9c7c2;stroke-width:0.8") for b in far)}
+    {"".join(poly(b["ring"], "fill:#c9c7c2;stroke:#a9a7a2;stroke-width:0.8") for b in near)}
+    {poly(site["bridge"]["ring"], "fill:none;stroke:#55514b;stroke-width:1.5;stroke-dasharray:7 5")}
+    {"".join(poly(r, "fill:#d67040;fill-opacity:0.35;stroke:#b4562c;stroke-width:2.5") for r in site["plot"])}
+  </g>
+  <text {at(-150, 200)} style="fill:#3f6f93;font-size:17px">East River</text>
+  <text {at(-13, 112)} text-anchor="middle" style="fill:#4d7a3f;font-size:17px">Brooklyn Bridge Park</text>
+  <text {at(-13, 100)} text-anchor="middle" class="s">{park_area:,.0f} m² of lawns</text>
+  <text {at(-60, 37)} text-anchor="end" class="s">Plymouth St</text>
+  <text {at(18, 2)} class="big">The plot</text>
+  <text {at(18, -6)} class="s">{plot_area:,.0f} m², about 37 × 67 m</text>
+  <text {at(tx, ty + 2)} text-anchor="middle" class="s" style="fill:#3a3d42">Clocktower</text>
+  <text {at(tx, ty - 4)} text-anchor="middle" class="s">{tallest["height"]:.0f} m</text>
+  {heights}
+  <text {at(95, 205)} class="s">Manhattan Bridge</text>
+  <g transform="translate({w - 40:.0f} {h - 30:.0f})">
+    <path d="M0 -60 L-8 -40 L8 -40 Z" fill="#3a3d42"/><line x1="0" y1="-40" x2="0" y2="0" stroke="#3a3d42" stroke-width="2"/>
+    <text x="0" y="-66" text-anchor="middle">N</text>
+  </g>
+  <g transform="translate(24 {h - 24:.0f})" stroke="#3a3d42" stroke-width="2">
+    <line x1="0" y1="0" x2="{50 * scale:.0f}" y2="0"/><line x1="0" y1="-7" x2="0" y2="7"/><line x1="{50 * scale:.0f}" y1="-7" x2="{50 * scale:.0f}" y2="7"/>
+    <text x="{25 * scale:.0f}" y="-12" text-anchor="middle" class="s" stroke="none">50 m</text>
+  </g>
+</svg>
+'''
+    PLAN.write_bytes(svg.encode("utf-8"))
+    print(f"wrote {PLAN.relative_to(ROOT).as_posix()}")
+
+
 if __name__ == "__main__":
     import sys
-    figure() if "--figure" in sys.argv else main()
+    if "--figure" in sys.argv:
+        figure()
+    elif "--plan" in sys.argv:
+        plan()
+    else:
+        main()

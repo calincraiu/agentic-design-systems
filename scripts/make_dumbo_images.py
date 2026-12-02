@@ -50,43 +50,15 @@ def load_site(doc):
         doc.NamedViews.Add(view)
 
 
-def hide_other_runs(doc, keep):
-    """Show only the tower run `keep` among everything under runs:: (measures' sun maps included)."""
-    for layer in doc.Layers:
-        path = layer.FullPath
-        if layer.IsDeleted or not path.startswith("runs::") or path.count("::") < 2:
-            continue
-        visible = path == keep or path.startswith(keep + "::")
-        if layer.IsVisible != visible:
-            layer.IsVisible = visible
-            layer.CommitChanges()
-
-
 def main(doc, only=None):
     runner = runpy.run_path(str(KITS / "gh" / "tools" / "grasshopper" / "runner.py"))
     snapshot = runpy.run_path(str(KITS / "workflow" / "tools" / "grasshopper" / "snapshot.py"))
     load_site(doc)
-    views_layer = next(layer for layer in doc.Layers if layer.FullPath == "Site::River views")
-    views_layer.IsVisible = False  # the viewpoints are measuring points, not part of the picture
-    views_layer.CommitChanges()
     for name, (view, inputs) in PICTURES.items():
         if only and name not in only:
             continue
         label = "img-" + name
         runner["run"](str(KITS / "site" / "tools" / "tower" / "tower.gh"), {**BASE, **inputs}, doc,
                       label=label, receipt=False)
-        hide_other_runs(doc, f"runs::tower::{label}")
-        path = snapshot["save"](str(IMG / f"{name}.png"), doc, view=view)
-        if path and view == "From the river":
-            crop_bottom(path, keep=0.85)  # the view is at eye height on the water: the lower half is all river
-
-
-def crop_bottom(png, keep):
-    """Keep the top `keep` share of a picture."""
-    import System
-    # read through memory, so the file isn't held open while it is written over
-    full = System.Drawing.Bitmap(System.IO.MemoryStream(System.IO.File.ReadAllBytes(png)))
-    top = full.Clone(System.Drawing.Rectangle(0, 0, full.Width, int(full.Height * keep)), full.PixelFormat)
-    full.Dispose()
-    top.Save(png, System.Drawing.Imaging.ImageFormat.Png)
-    top.Dispose()
+        # run=: only this tower shows, in the kit's highlight colour; "From the river" is cropped to the top 85%
+        snapshot["save"](str(IMG / f"{name}.png"), doc, view=view, run=label)
