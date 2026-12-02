@@ -1,59 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="Session 3's system. On the right, the tools on the real site in Rhino: the tower, the measures, appraisal and snapshot. The workflow skill, which you made, runs them in order. It reads and writes the project folder: the request, decisions, brief, options and report. The client page, also yours, reads and writes the same folder. The client uses only the page. The studio, a Claude session you open once, runs the workflow whenever the client sends a request or answers a gate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-label="Session 3's system, built in three parts. Part 1, a real site: the tools (the tower, the measures, appraisal and snapshot) on the DUMBO site in Rhino. Part 2, a workflow: a skill you make, with steps and gates, runs the tools in order and writes everything into a project folder. Part 3, a product: a client page, also yours, reads and writes the same folder; the client uses only the page; the studio, a Claude session you open once, runs the workflow whenever the client sends a request or answers a gate">
   <defs>
     <marker id="cc-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
     <marker id="cc-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0L0 5L10 10z" class="ah-ink"/></marker>
   </defs>
 
-  <!-- 1 · the tools on the site -->
+  <!-- 1 · Part 1: the tools, on the real site -->
   <g data-step="1">
-    <rect class="box-blue" x="960" y="40" width="220" height="230"/>
-    <text x="976" y="76">tools</text>
-    <text class="small" x="976" y="110">tower.gh</text>
-    <text class="small" x="976" y="138">the measures</text>
-    <text class="small" x="976" y="166">appraisal.py</text>
-    <text class="small" x="976" y="194">snapshot.py</text>
-    <rect class="hair" x="960" y="290" width="220" height="70" style="fill:var(--sunk)"/>
-    <text x="976" y="320">Rhino</text>
-    <text class="small" x="976" y="346">dumbo.3dm</text>
+    <text class="label" x="960" y="30">Part 1 · a real site</text>
+    <rect class="box-blue" x="960" y="46" width="220" height="214"/>
+    <text x="978" y="82">tools</text>
+    <text class="small" x="978" y="114">tower.gh</text>
+    <text class="small" x="978" y="142">the measures</text>
+    <text class="small" x="978" y="170">appraisal.py</text>
+    <text class="small" x="978" y="198">snapshot.py</text>
+    <rect class="hair" x="960" y="282" width="220" height="104" style="fill:var(--sunk)"/>
+    <!-- a little skyline: the site in Rhino -->
+    <g style="fill:none;stroke:var(--muted);stroke-width:1.5">
+      <polyline points="976,372 976,350 996,350 996,340 1016,340 1016,356 1030,356 1030,372"/>
+      <polyline points="1060,372 1060,352 1080,352 1080,372"/>
+      <line x1="970" y1="372" x2="1170" y2="372"/>
+    </g>
+    <rect x="1038" y="318" width="14" height="54" style="fill:var(--accent);opacity:0.85"/>
+    <text class="small" x="976" y="308">Rhino · dumbo.3dm</text>
   </g>
 
-  <!-- 2 · the workflow skill you made -->
+  <!-- 2 · Part 2: the workflow you make, and the folder it writes -->
   <g data-step="2">
-    <rect class="box-accent" x="700" y="100" width="210" height="110"/>
-    <text x="716" y="136">workflow</text>
-    <text class="accent-text small" x="716" y="164" style="fill:var(--accent)">yours</text>
-    <text class="small" x="716" y="190">steps · gates</text>
-    <line class="ink" x1="916" y1="155" x2="954" y2="155" marker-end="url(#cc-ink)"/>
+    <text class="label" x="436" y="30">Part 2 · a workflow</text>
+    <path class="box-accent" d="M700 110 H882 L910 138 V270 H700 Z"/>
+    <path class="thin" d="M882 110 V138 H910"/>
+    <text x="718" y="146">workflow</text>
+    <text class="small" x="718" y="176">steps · gates</text>
+    <text class="small accent-text" x="718" y="248" style="fill:var(--accent)">a skill · yours</text>
+    <line class="ink" x1="916" y1="160" x2="954" y2="160" marker-end="url(#cc-ink)"/>
+    <text class="small" x="935" y="146" text-anchor="middle" style="font-size:13px">runs</text>
+    <!-- the project folder: the only thing the two sides share -->
+    <path class="hair" d="M436 96 H516 L532 112 H650 V284 H436 Z"/>
+    <text x="452" y="146">projects/</text>
+    <text class="small" x="452" y="180">request · decisions</text>
+    <text class="small" x="452" y="208">brief · options</text>
+    <text class="small" x="452" y="236">pictures · report</text>
+    <line class="ink" x1="656" y1="190" x2="694" y2="190" marker-start="url(#cc-back)" marker-end="url(#cc-ink)"/>
   </g>
 
-  <!-- 3 · the project folder: the only thing the two sides share -->
+  <!-- 3 · Part 3: the page, the client, and the studio -->
   <g data-step="3">
-    <rect class="hair" x="420" y="70" width="230" height="170"/>
-    <text x="436" y="106">projects/</text>
-    <text class="small" x="436" y="140">request · decisions</text>
-    <text class="small" x="436" y="168">brief · options</text>
-    <text class="small" x="436" y="196">images · report</text>
-    <line class="ink" x1="662" y1="155" x2="694" y2="155" marker-start="url(#cc-back)" marker-end="url(#cc-ink)"/>
-  </g>
-
-  <!-- 4 · the client page you set up -->
-  <g data-step="4">
-    <rect class="box-accent" x="190" y="100" width="190" height="110"/>
-    <text x="206" y="136">client page</text>
-    <text class="accent-text small" x="206" y="164" style="fill:var(--accent)">yours</text>
-    <text class="small" x="206" y="190">page.html</text>
-    <line class="ink" x1="386" y1="155" x2="414" y2="155" marker-start="url(#cc-back)" marker-end="url(#cc-ink)"/>
-  </g>
-
-  <!-- 5 · the client, and the studio -->
-  <g data-step="5">
-    <rect class="ink-fill" x="20" y="110" width="130" height="90"/>
-    <text class="paper-text" x="85" y="162" text-anchor="middle">client</text>
-    <line class="ink" x1="156" y1="155" x2="184" y2="155" marker-end="url(#cc-ink)"/>
-    <rect class="ink-fill" x="700" y="300" width="210" height="70"/>
-    <text class="paper-text" x="805" y="332" text-anchor="middle">the studio</text>
-    <text class="paper-text small" x="805" y="356" text-anchor="middle" style="fill:var(--paper)">runs it when the client acts</text>
-    <line class="ink" x1="805" y1="294" x2="805" y2="216" marker-end="url(#cc-ink)"/>
-    <text class="small" x="20" y="418">The client sees only the page. The two sides never talk: they share a folder, and its contract.</text>
+    <text class="label" x="20" y="30">Part 3 · a product</text>
+    <!-- the client -->
+    <circle cx="80" cy="150" r="22" class="ink-fill"/>
+    <path d="M38 236 Q38 184 80 184 Q122 184 122 236 Z" class="ink-fill"/>
+    <text x="80" y="268" text-anchor="middle">client</text>
+    <line class="ink" x1="128" y1="190" x2="170" y2="190" marker-end="url(#cc-ink)"/>
+    <!-- the page: a browser window -->
+    <rect class="box-accent" x="176" y="110" width="200" height="160"/>
+    <line class="thin" x1="176" y1="134" x2="376" y2="134"/>
+    <circle cx="196" cy="122" r="4" class="thin"/><circle cx="210" cy="122" r="4" class="thin"/><circle cx="224" cy="122" r="4" class="thin"/>
+    <text x="198" y="168">client page</text>
+    <rect x="198" y="186" width="80" height="26" rx="4" style="fill:#2e5e4e"/>
+    <text x="238" y="205" text-anchor="middle" style="fill:#fff;font-size:13px">Yes</text>
+    <text class="small accent-text" x="198" y="250" style="fill:var(--accent)">page.html · yours</text>
+    <line class="ink" x1="382" y1="190" x2="430" y2="190" marker-start="url(#cc-back)" marker-end="url(#cc-ink)"/>
+    <!-- the studio -->
+    <rect class="ink-fill" x="690" y="316" width="230" height="84"/>
+    <text class="paper-text" x="805" y="344" text-anchor="middle">the studio</text>
+    <text class="paper-text" x="805" y="368" text-anchor="middle" style="font-size:13px">runs the workflow each</text>
+    <text class="paper-text" x="805" y="388" text-anchor="middle" style="font-size:13px">time the client acts</text>
+    <line class="ink" x1="805" y1="310" x2="805" y2="276" marker-end="url(#cc-ink)"/>
+    <text class="small" x="20" y="440">The client sees only the page. The page and the workflow never talk: they share a folder, and its contract.</text>
   </g>
 </svg>

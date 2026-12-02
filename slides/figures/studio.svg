@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-label="The studio loop. One: the client presses Send on the page, and the page writes request.json into the project folder. Two: in the studio, a Claude session you opened once, wait.py looks at the folder every 2 seconds and sees the new request. Three: the studio runs your workflow up to its next gate, writing the brief and status.json, then waits again. Four: the page reads status.json and asks the client the gate's question; their answer is written to decisions, and wait.py sees that too, so the loop goes round again until the report. Nobody types in the chat">
+  <defs>
+    <marker id="st-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+    <marker id="st-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
+  </defs>
+
+  <!-- the three places, always shown -->
+  <g>
+    <text class="label" x="20" y="28">the client's side</text>
+    <rect class="box-accent" x="20" y="44" width="300" height="330"/>
+    <line class="thin" x1="20" y1="72" x2="320" y2="72"/>
+    <circle cx="36" cy="58" r="4.5" class="thin"/><circle cx="52" cy="58" r="4.5" class="thin"/><circle cx="68" cy="58" r="4.5" class="thin"/>
+    <text x="40" y="108">client page</text>
+    <text class="small" x="40" y="134">in their browser</text>
+
+    <text class="label" x="600" y="28" text-anchor="middle">shared</text>
+    <path class="hair" d="M470 90 H550 L566 106 H730 V330 H470 Z"/>
+    <text x="600" y="140" text-anchor="middle">projects/</text>
+
+    <text class="label" x="1180" y="28" text-anchor="end">the studio's side</text>
+    <rect class="ink-fill" x="880" y="44" width="300" height="330"/>
+    <text class="paper-text" x="900" y="84">the studio</text>
+    <text class="paper-text" x="900" y="110" style="font-size:15px;opacity:0.85">a Claude session, opened once</text>
+    <text class="paper-text" x="900" y="134" style="font-size:15px;opacity:0.85">with /client-page</text>
+  </g>
+
+  <!-- 1 · the client sends a request -->
+  <g data-step="1">
+    <rect x="40" y="160" width="130" height="38" rx="6" style="fill:#2e5e4e"/>
+    <text x="105" y="185" text-anchor="middle" style="font-family:var(--sans);font-size:15px;fill:#fff">Send</text>
+    <line class="accent" x1="180" y1="180" x2="462" y2="180" marker-end="url(#st-acc)"/>
+    <text x="392" y="168" text-anchor="middle" style="font-size:15px"><tspan class="accent-text" style="font-weight:600">1</tspan> writes</text>
+    <text class="small" x="490" y="186">request.json</text>
+  </g>
+
+  <!-- 2 · wait.py notices -->
+  <g data-step="2">
+    <line class="ink" x1="738" y1="180" x2="872" y2="180" marker-end="url(#st-ink)"/>
+    <text x="806" y="168" text-anchor="middle" style="font-size:15px"><tspan class="accent-text" style="font-weight:600">2</tspan> sees it</text>
+    <rect x="900" y="160" width="260" height="40" style="fill:var(--paper);opacity:0.12"/>
+    <text class="paper-text" x="912" y="186" style="font-size:15px">wait.py · looks every 2 s</text>
+  </g>
+
+  <!-- 3 · the workflow runs to its next gate -->
+  <g data-step="3">
+    <text class="paper-text" x="912" y="240" style="font-size:15px">runs your workflow</text>
+    <text class="paper-text" x="912" y="262" style="font-size:15px">up to its next gate</text>
+    <line class="ink" x1="872" y1="250" x2="738" y2="250" marker-end="url(#st-ink)"/>
+    <text x="806" y="238" text-anchor="middle" style="font-size:15px"><tspan class="accent-text" style="font-weight:600">3</tspan> writes</text>
+    <text class="small" x="490" y="232">brief.md</text>
+    <text class="small" x="490" y="258">status.json</text>
+    <text class="paper-text" x="912" y="306" style="font-size:15px;opacity:0.85">…then waits again</text>
+  </g>
+
+  <!-- 4 · the page asks; the answer goes round again -->
+  <g data-step="4">
+    <line class="accent" x1="462" y1="262" x2="180" y2="262" marker-end="url(#st-acc)"/>
+    <text x="392" y="250" text-anchor="middle" style="font-size:15px"><tspan class="accent-text" style="font-weight:600">4</tspan> reads</text>
+    <text x="40" y="300" style="font-family:var(--sans);font-size:15px;font-weight:600">Has the brief understood you?</text>
+    <rect x="40" y="314" width="70" height="30" rx="6" style="fill:#2e5e4e"/>
+    <text x="75" y="334" text-anchor="middle" style="font-family:var(--sans);font-size:14px;fill:#fff">Yes</text>
+    <rect x="118" y="314" width="70" height="30" rx="6" style="fill:#fff;stroke:#2e5e4e"/>
+    <text x="153" y="334" text-anchor="middle" style="font-family:var(--sans);font-size:14px;fill:#2e5e4e">No</text>
+    <text class="small" x="490" y="300">decisions/</text>
+    <path class="accent dash" d="M200 330 C300 420 900 420 1030 380" style="fill:none" marker-end="url(#st-acc)"/>
+    <text class="small" x="600" y="430" text-anchor="middle">the answer is a file too: wait.py sees it, and round it goes, gate by gate, to the report</text>
+    <text x="600" y="476" text-anchor="middle" style="font-weight:600">Nobody types in the chat.</text>
+  </g>
+</svg>

@@ -1,9 +1,9 @@
-<!-- layout: statement | where: app | pairs -->
+<!-- layout: diagram | where: app | pairs -->
 <p class="kicker">Crit</p>
 
-# What did your client decide?
+# What did your client decide? And what didn't they see?
 
-<p class="lead">And what did the agent decide that your client never saw?</p>
+<div data-widget="figure" data-name="crit" data-start="0" data-ghost></div>
 
 <!-- notes -->
 Two or three pairs show their client page next to the workflow's skill, and answer both questions.

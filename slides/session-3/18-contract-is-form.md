@@ -3,7 +3,7 @@
 
 # What you wrote becomes what they see
 
-<div data-widget="figure" data-name="form" data-start="1"></div>
+<div data-widget="figure" data-name="form" data-start="1" data-ghost></div>
 
 <!-- notes -->
 A client page is mostly a translation of files you already have.

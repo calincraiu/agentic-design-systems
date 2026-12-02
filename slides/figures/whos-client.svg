@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-label="Who's the client. In Sessions 1 and 2 you were the client: you typed your wish in the chat, Claude ran the tools, and you read the report. In Session 3 someone else is the client: they ask and answer on a page, a studio session of Claude runs your workflow behind it, and the tools do the work. You wrote the process, and you are no longer in the conversation">
+  <defs>
+    <marker id="wc-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+    <marker id="wc-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
+  </defs>
+
+  <!-- 1 · Sessions 1 and 2: you are the client -->
+  <g data-step="1">
+    <text class="label" x="20" y="28">Sessions 1 and 2</text>
+    <!-- you -->
+    <circle cx="80" cy="86" r="20" style="fill:var(--accent)"/>
+    <path d="M42 162 Q42 114 80 114 Q118 114 118 162 Z" style="fill:var(--accent)"/>
+    <text class="accent-text" x="80" y="192" text-anchor="middle">you</text>
+    <!-- the chat -->
+    <path class="paper" d="M200 70 H440 V140 H262 L232 166 V140 H200 Z"/>
+    <text class="body" x="216" y="100" style="font-style:italic">“A 30-floor tower,</text>
+    <text class="body" x="216" y="126" style="font-style:italic">twisted by 45°…”</text>
+    <line class="ink" x1="128" y1="112" x2="190" y2="112" marker-end="url(#wc-ink)"/>
+    <rect class="ink-fill" x="520" y="70" width="180" height="80"/>
+    <text class="paper-text" x="610" y="117" text-anchor="middle">Claude</text>
+    <line class="ink" x1="448" y1="110" x2="512" y2="110" marker-end="url(#wc-ink)"/>
+    <rect class="box-blue" x="780" y="70" width="180" height="80"/>
+    <text x="870" y="117" text-anchor="middle">tools</text>
+    <line class="ink" x1="708" y1="110" x2="772" y2="110" marker-end="url(#wc-ink)"/>
+    <!-- the report comes back to you -->
+    <path class="accent dash" d="M870 156 V200 H128" style="fill:none" marker-end="url(#wc-acc)"/>
+    <text class="small" x="1000" y="104">you asked,</text>
+    <text class="small" x="1000" y="128">and you read</text>
+    <text class="small" x="1000" y="152">the report</text>
+    <text class="small accent-text" x="480" y="224" style="fill:var(--accent)">the report, back to you</text>
+  </g>
+
+  <!-- 2 · Session 3: someone else is the client -->
+  <g data-step="2">
+    <line class="thin" x1="20" y1="252" x2="1180" y2="252"/>
+    <text class="label" x="20" y="286">Session 3</text>
+    <!-- the client -->
+    <circle cx="80" cy="340" r="20" class="ink-fill"/>
+    <path d="M42 416 Q42 368 80 368 Q118 368 118 416 Z" class="ink-fill"/>
+    <text x="80" y="446" text-anchor="middle">client</text>
+    <!-- their page -->
+    <rect class="box-accent" x="200" y="326" width="200" height="94"/>
+    <line class="thin" x1="200" y1="346" x2="400" y2="346"/>
+    <circle cx="212" cy="336" r="3.5" class="thin"/><circle cx="224" cy="336" r="3.5" class="thin"/><circle cx="236" cy="336" r="3.5" class="thin"/>
+    <text x="216" y="378">a page</text>
+    <text class="small" x="216" y="404">ask · decide</text>
+    <line class="ink" x1="128" y1="372" x2="192" y2="372" marker-end="url(#wc-ink)"/>
+    <rect class="ink-fill" x="520" y="326" width="180" height="94"/>
+    <text class="paper-text" x="610" y="366" text-anchor="middle">studio</text>
+    <text class="paper-text" x="610" y="392" text-anchor="middle" style="font-size:14px">Claude, running</text>
+    <text class="paper-text" x="610" y="410" text-anchor="middle" style="font-size:14px">your workflow</text>
+    <line class="ink" x1="408" y1="372" x2="512" y2="372" marker-end="url(#wc-ink)"/>
+    <text class="small" x="460" y="362" text-anchor="middle" style="font-size:13px">files</text>
+    <rect class="box-blue" x="780" y="326" width="180" height="94"/>
+    <text x="870" y="378" text-anchor="middle">tools</text>
+    <line class="ink" x1="708" y1="372" x2="772" y2="372" marker-end="url(#wc-ink)"/>
+    <!-- you: above it, having written the process -->
+    <circle cx="1080" cy="310" r="16" style="fill:var(--accent)"/>
+    <path d="M1050 372 Q1050 334 1080 334 Q1110 334 1110 372 Z" style="fill:var(--accent)"/>
+    <text class="accent-text" x="1080" y="398" text-anchor="middle">you</text>
+    <text class="small" x="1080" y="424" text-anchor="middle">wrote the process,</text>
+    <text class="small" x="1080" y="446" text-anchor="middle">then stepped out</text>
+    <path class="accent dash" d="M1050 318 Q840 280 640 320" style="fill:none" marker-end="url(#wc-acc)"/>
+  </g>
+</svg>

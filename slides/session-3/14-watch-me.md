@@ -1,13 +1,9 @@
-<!-- layout: outline | where: code-yours -->
+<!-- layout: diagram | where: code-yours -->
 <p class="kicker">Part 2 · Demo</p>
 
 # Watch one being built: the developer
 
-1. **Read** the client's card.
-2. **Map** each wish onto the shelf.
-3. **Find** the gap, and **fill** it with a tool.
-4. **Write** the steps, the gates and the limits.
-5. **Run** it as the client, and **fix** what broke.
+<div data-widget="figure" data-name="shelf" data-start="0" data-ghost></div>
 
 <!-- notes -->
 This is one way of building a workflow, and the order matters.

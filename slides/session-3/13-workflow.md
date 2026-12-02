@@ -3,7 +3,7 @@
 
 # What makes it a workflow
 
-<div data-widget="figure" data-name="workflow" data-start="1"></div>
+<div data-widget="figure" data-name="workflow" data-start="1" data-ghost></div>
 
 <!-- notes -->
 A **workflow** is a fixed process made of three kinds of part.

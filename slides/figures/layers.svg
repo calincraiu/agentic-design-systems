@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-label="Two sites, the same four layer names. On the left, Session 2's made-up site: a square plot next to a park and a river. On the right, DUMBO from New York's open data: an L-shaped plot, the real park, the East River, the neighbours at their measured heights, and the Manhattan Bridge. Both have layers called Site::Plot, Site::Park, Site::River views and Site::Neighbours. The measures find their geometry by those names, so they run on the real site unchanged">
+  <defs>
+    <marker id="ly-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+  </defs>
+
+  <!-- the four names, in the middle: always there, they are what both sites share -->
+  <g>
+    <text class="label" x="600" y="40" text-anchor="middle">layer names</text>
+    <rect class="hair" x="450" y="60" width="300" height="48"/><text x="600" y="91" text-anchor="middle">Site::Plot</text>
+    <rect class="hair" x="450" y="124" width="300" height="48"/><text x="600" y="155" text-anchor="middle">Site::Park</text>
+    <rect class="hair" x="450" y="188" width="300" height="48"/><text x="600" y="219" text-anchor="middle">Site::River views</text>
+    <rect class="hair" x="450" y="252" width="300" height="48"/><text x="600" y="283" text-anchor="middle">Site::Neighbours</text>
+  </g>
+
+  <!-- 1 · Session 2's made-up site -->
+  <g data-step="1">
+    <text class="label" x="30" y="40">Session 2 · made up</text>
+    <rect x="30" y="60" width="320" height="40" style="fill:var(--blue);fill-opacity:0.25"/>
+    <rect x="70" y="120" width="240" height="70" style="fill:var(--pass);fill-opacity:0.22;stroke:var(--pass);stroke-width:1.5"/>
+    <rect x="60" y="216" width="60" height="60" style="fill:var(--sunk);stroke:var(--muted)"/>
+    <rect x="260" y="216" width="60" height="60" style="fill:var(--sunk);stroke:var(--muted)"/>
+    <rect x="150" y="210" width="80" height="80" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5"/>
+    <text class="small" x="190" y="316" text-anchor="middle">30 × 30 m square</text>
+    <g class="thin" style="stroke-dasharray:3 4">
+      <line x1="230" y1="250" x2="446" y2="84"/>
+      <line x1="310" y1="155" x2="446" y2="148"/>
+      <line x1="350" y1="80" x2="446" y2="212"/>
+      <line x1="320" y1="246" x2="446" y2="276"/>
+    </g>
+  </g>
+
+  <!-- 2 · DUMBO, from New York's open data -->
+  <g data-step="2">
+    <text class="label" x="1170" y="40" text-anchor="end">DUMBO · open data</text>
+    <rect x="850" y="60" width="320" height="40" style="fill:var(--blue);fill-opacity:0.25"/>
+    <path d="M870 116 L1090 112 L1100 186 L880 192 Z" style="fill:var(--pass);fill-opacity:0.22;stroke:var(--pass);stroke-width:1.5"/>
+    <path d="M1000 214 L1048 213 L1050 258 L1030 259 L1031 290 L1002 291 Z" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5"/>
+    <path d="M960 212 L996 211 L998 290 L962 291 Z" style="fill:#b8bcc2;stroke:var(--muted)"/>
+    <path d="M880 214 L950 213 L951 262 L882 263 Z" style="fill:var(--sunk);stroke:var(--muted)"/>
+    <path d="M1056 216 L1104 215 L1105 252 L1057 253 Z" style="fill:var(--sunk);stroke:var(--muted)"/>
+    <path d="M880 272 L950 271 L952 300 L882 301 Z" style="fill:var(--sunk);stroke:var(--muted)"/>
+    <line x1="1130" y1="56" x2="1140" y2="320" style="stroke:var(--ink);stroke-width:7;opacity:0.55"/>
+    <text class="small" x="1150" y="300">bridge</text>
+    <text class="small" x="1026" y="320" text-anchor="middle">L-shaped, 1,756 m²</text>
+    <text class="small" x="978" y="246" text-anchor="middle" style="font-size:11px">81 m</text>
+    <g class="thin" style="stroke-dasharray:3 4">
+      <line x1="1000" y1="250" x2="754" y2="84"/>
+      <line x1="870" y1="150" x2="754" y2="148"/>
+      <line x1="850" y1="80" x2="754" y2="212"/>
+      <line x1="880" y1="240" x2="754" y2="276"/>
+    </g>
+  </g>
+
+  <!-- 3 · the measures look layers up by name: unchanged -->
+  <g data-step="3">
+    <line class="ink" x1="600" y1="306" x2="600" y2="372" marker-end="url(#ly-ink)"/>
+    <rect class="box-blue" x="330" y="378" width="540" height="80"/>
+    <text x="600" y="412" text-anchor="middle">the measures, unchanged</text>
+    <text class="small" x="600" y="440" text-anchor="middle">park_sun · neighbours_sun · river_view · terraces</text>
+    <text class="small" x="600" y="490" text-anchor="middle">Same names in, so the same tools work. Layer names are part of the contract.</text>
+  </g>
+</svg>

@@ -3,7 +3,7 @@
 
 # A product, made of files
 
-<div data-widget="figure" data-name="chain-client" data-start="5"></div>
+<div data-widget="figure" data-name="chain-client" data-start="3"></div>
 
 > **Take-home:** run your workflow once more with a request your partner didn't expect, and note one thing the page should ask or show that it doesn't.
 
