@@ -92,7 +92,7 @@ On **Windows and a Mac**, Rhino 8 and 9 (built and checked on Rhino 9 on Windows
 - [ ] `/setup-course`: the appraisal line `Profit on cost: -14.3 %`, and the client page's server starting and stopping.
 - [ ] `site/dumbo.3dm` opens with File › Open in Rhino 8, in metres, with three named views (Aerial, From the river, From the park).
 - [ ] The updated `tools/tower/tower.gh` opens in Grasshopper on Rhino 8. Every test case in `tower.md` gives its expected output, old and new (corners, rotation, podium).
-- [ ] The take-away prompt on slide 6 (`gh`, `measures`, `site`, `dumbo`) works in an **empty folder**, and in a Session 2 folder: there it moves an existing `tools/tower/` to `old/tools/tower/`, copies the new one, updates `terraces.md`, and leaves the student's `tower-check` alone.
+- [ ] The take-away prompt on slide 8 (`gh`, `measures`, `site`, `dumbo`) works in an **empty folder**, and in a Session 2 folder: there it moves an existing `tools/tower/` to `old/tools/tower/`, copies the new one, updates `terraces.md`, and leaves the student's `tower-check` alone.
 - [ ] Restoring each of `dumbo.3dm`'s named views frames the site (the cameras are in the file, not only the names).
 - [ ] On DUMBO: `park_sun`, `neighbours_sun` and `river_view` with `city = New York` give the numbers in `session-3.md` "What to expect".
 - [ ] `tools/grasshopper/snapshot.py` saves a picture from each named view and "Plan", with `run=` a tower's label, on Windows **and on a Mac** (the Mac path falls back to `ViewCaptureToFile`, and doesn't crop "From the river": untested). Each picture shows only that tower, in the highlight colour, in Shaded, and afterwards the layers' visibility and colours are as they were.
