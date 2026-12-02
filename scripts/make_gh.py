@@ -75,6 +75,11 @@ class Canvas:
         s.SetSliderValue(self.System.Decimal(value))
         return self._place(s, x, y, nick)
 
+    def toggle(self, nick, value, x, y):
+        t = self.gh.Kernel.Special.GH_BooleanToggle()
+        t.Value = value
+        return self._place(t, x, y, nick)
+
     def panel(self, nick, x, y):
         p = self.gh.Kernel.Special.GH_Panel()
         p.UserText = ""
@@ -141,34 +146,43 @@ def make_sum():
 
 
 def make_tower():
-    """tower: Session 1's tower, rebuilt in Grasshopper. Must match build() in kits/tower/tools/tower/tower.py.
+    """tower: Session 1's tower, rebuilt in Grasshopper, with more options from Session 3.
 
+    With corners, rotation, podium_floors, setback at 0 and fit false it must match build() in
+    kits/tower/tools/tower/tower.py.
     For each floor, t runs from 0 (ground) to 1 (top). A width x depth rectangle centred on the
-    origin is scaled by 1 + (taper - 1) t, rotated by twist t, and moved by lean t towards
-    lean_dir and up by floor number x floor height. Each outline is extruded one floor up.
+    origin (its corners rounded by `corners`) is scaled by 1 + (taper - 1) t, rotated by rotation +
+    twist t, and moved by lean t towards lean_dir and up by floor number x floor height. Each outline
+    is extruded one floor up. A podium (the plot's outline, podium_floors high) goes underneath.
+    With fit, each tower floor is clipped to the plot, set back from its edge by `setback`.
     """
     c = Canvas()
-    M, V, T = "Maths > Operators", "Vector > Vector", "Transform > Euclidean"
+    M, U, V, T = "Maths > Operators", "Maths > Util", "Vector > Vector", "Transform > Euclidean"
     c.note("tower: the Session 1 tower, in Grasshopper", 40, 0, 24)
     sl = {}
     for i, (nick, low, value, high, decimals) in enumerate([
             ("floors", 1, 12, 80, 0), ("floor_height", 2.8, 3.5, 6.0, 2), ("width", 6, 20, 60, 1),
             ("depth", 6, 20, 60, 1), ("twist", -360, 0, 360, 0), ("taper", 0.2, 1.0, 2.0, 2),
-            ("lean", 0, 0, 40, 1), ("lean_dir", 0, 0, 360, 0)]):
+            ("lean", 0, 0, 40, 1), ("lean_dir", 0, 0, 360, 0),
+            ("corners", 0, 0, 1, 2), ("rotation", -180, 0, 180, 0), ("podium_floors", 0, 0, 20, 0),
+            ("setback", 0, 0, 10, 1)]):
         sl[nick] = c.slider("in:" + nick, low, value, high, 40, 80 + 50 * i, decimals)
-    inputs_group = list(sl.values())  # the plot joins this group below
+    fit = c.toggle("in:fit", False, 40, 700)
+    inputs_group = list(sl.values()) + [fit]  # the plot joins this group below
 
-    # t for each floor: a range from 0 to 1 in (floors - 1) steps; z: a series 0, h, 2h...
+    # t for each floor: a range from 0 to 1 in (floors - 1) steps; z: a series that starts on the podium
     x = 380
     steps = c.component("Subtraction", x, 80, M)
     c.wire(sl["floors"], steps.Params.Input[0]); c.constant(steps.Params.Input[1], 1)
     t = c.component("Range", x + 140, 80)
     c.wire(steps.Params.Output[0], t.Params.Input[1])
     t_out = t.Params.Output[0]
+    base = c.component("Multiplication", x, 160, M)  # the podium's height: where the tower starts
+    c.wire(sl["podium_floors"], base.Params.Input[0]); c.wire(sl["floor_height"], base.Params.Input[1])
     z = c.component("Series", x + 140, 160)
-    c.constant(z.Params.Input[0], 0)
+    c.wire(base.Params.Output[0], z.Params.Input[0])
     c.wire(sl["floor_height"], z.Params.Input[1]); c.wire(sl["floors"], z.Params.Input[2])
-    c.group("1 · Each floor: t from 0 (ground) to 1 (top), and its height z", [steps, t, z], (200, 200, 200))
+    c.group("1 · Each floor: t from 0 (ground) to 1 (top), and its height z", [steps, t, base, z], (200, 200, 200))
 
     # scale = 1 + (taper - 1) t ; angle = twist t ; lean offset = lean t, towards lean_dir
     y = 280
@@ -180,8 +194,10 @@ def make_tower():
     c.constant(scale.Params.Input[0], 1); c.wire(tt.Params.Output[0], scale.Params.Input[1])
     tw = c.component("Multiplication", x, y + 80, M)
     c.wire(sl["twist"], tw.Params.Input[0]); c.wire(t_out, tw.Params.Input[1])
+    turn = c.component("Addition", x + 70, y + 120, M)  # the whole tower's rotation, plus its twist so far
+    c.wire(sl["rotation"], turn.Params.Input[0]); c.wire(tw.Params.Output[0], turn.Params.Input[1])
     angle = c.component("Radians", x + 140, y + 80)
-    c.wire(tw.Params.Output[0], angle.Params.Input[0])
+    c.wire(turn.Params.Output[0], angle.Params.Input[0])
     ln = c.component("Multiplication", x, y + 160, M)
     c.wire(sl["lean"], ln.Params.Input[0]); c.wire(t_out, ln.Params.Input[1])
     heading = c.component("Radians", x, y + 240)
@@ -191,13 +207,17 @@ def make_tower():
     dx, dy = c.component("Multiplication", x + 280, y + 180, M), c.component("Multiplication", x + 280, y + 250, M)
     for d, trig in ((dx, sin), (dy, cos)):
         c.wire(ln.Params.Output[0], d.Params.Input[0]); c.wire(trig.Params.Output[0], d.Params.Input[1])
-    move_by = c.component("Vector XYZ", x + 420, y + 200, V)
+    move_by = c.component("Vector XYZ", x + 420, y + 200, V)  # sideways only: each floor is lifted after fitting
     c.wire(dx.Params.Output[0], move_by.Params.Input[0]); c.wire(dy.Params.Output[0], move_by.Params.Input[1])
-    c.wire(z.Params.Output[0], move_by.Params.Input[2])
-    c.group("2 · How much each floor is scaled, turned and shifted", [tm1, tt, scale, tw, angle, ln, heading, sin, cos,
-                                                                    dx, dy, move_by], (200, 200, 200))
+    c.group("2 · How much each floor is scaled, turned and shifted", [tm1, tt, scale, tw, turn, angle, ln, heading, sin,
+                                                                    cos, dx, dy, move_by], (200, 200, 200))
 
-    # the ground-floor rectangle, centred on the origin, then scale, rotate, move
+    import Rhino
+    g = Rhino.Geometry
+    plot = c._place(c.gh.Kernel.Parameters.Param_Curve(), 40, 760, "in:plot")
+    c.constant(plot, g.Rectangle3d(g.Plane.WorldXY, g.Point3d(-15, -15, 0), g.Point3d(15, 15, 0)).ToNurbsCurve())
+
+    # the ground-floor rectangle, centred on the origin, its corners rounded; then scale, rotate, move
     x2, y2 = 960, 80
     parts = []
     domains = []
@@ -210,37 +230,146 @@ def make_tower():
         c.wire(neg.Params.Output[0], dom.Params.Input[0]); c.wire(half.Params.Output[0], dom.Params.Input[1])
         parts += [half, neg, dom]
         domains.append(dom)
+    short = c.component("Minimum", x2, y2 + 200, U)  # corner radius = corners x half the shorter side
+    c.wire(sl["width"], short.Params.Input[0]); c.wire(sl["depth"], short.Params.Input[1])
+    rounded = c.component("Multiplication", x2 + 120, y2 + 200, M)
+    c.wire(short.Params.Output[0], rounded.Params.Input[0]); c.wire(sl["corners"], rounded.Params.Input[1])
+    radius = c.component("Division", x2 + 240, y2 + 200, M)
+    c.wire(rounded.Params.Output[0], radius.Params.Input[0]); c.constant(radius.Params.Input[1], 2)
+    parts += [short, rounded, radius]
     rect = c.component("Rectangle", x2 + 380, y2 + 40, "Curve")
     c.wire(domains[0].Params.Output[0], rect.Params.Input[1]); c.wire(domains[1].Params.Output[0], rect.Params.Input[2])
+    c.wire(radius.Params.Output[0], rect.Params.Input[3])
     scaled = c.component("Scale", x2 + 520, y2 + 140, "Transform")
     c.wire(rect.Params.Output[0], scaled.Params.Input[0]); c.wire(scale.Params.Output[0], scaled.Params.Input[2])
     turned = c.component("Rotate", x2 + 660, y2 + 140, T)
     c.wire(scaled.Params.Output[0], turned.Params.Input[0]); c.wire(angle.Params.Output[0], turned.Params.Input[1])
-    placed = c.component("Move", x2 + 800, y2 + 140, T)
-    c.wire(turned.Params.Output[0], placed.Params.Input[0]); c.wire(move_by.Params.Output[0], placed.Params.Input[1])
+    shifted = c.component("Move", x2 + 800, y2 + 140, T)
+    c.wire(turned.Params.Output[0], shifted.Params.Input[0]); c.wire(move_by.Params.Output[0], shifted.Params.Input[1])
+
+    # fit: each floor clipped to the plot set back by `setback` (the plot itself when the setback is 0); a floor
+    # may become several pieces (the plot isn't a rectangle) or none. Then every floor is lifted to its height.
+    xf, yf = 380, 700
+    inward = c.component("Negative", xf, yf, M)  # the plot runs anticlockwise: a negative offset goes inwards
+    c.wire(sl["setback"], inward.Params.Input[0])
+    inset = c.component("Offset Curve", xf + 120, yf, "Curve > Util")
+    c.wire(plot, inset.Params.Input[0]); c.wire(inward.Params.Output[0], inset.Params.Input[1])
+    c.constant(inset.Params.Input[3], 1)  # sharp corners: a polygon stays a polygon
+    set_back = c.component("Larger Than", xf, yf + 90, M)
+    c.wire(sl["setback"], set_back.Params.Input[0]); c.constant(set_back.Params.Input[1], 0)
+    allowed = c.component("Stream Filter", xf + 240, yf + 40, "Sets > Tree")
+    c.wire(set_back.Params.Output[0], allowed.Params.Input[0])
+    c.wire(plot, allowed.Params.Input[1]); c.wire(inset.Params.Output[0], allowed.Params.Input[2])
+    one_each = c.component("Graft Tree", xf + 360, yf + 120, "Sets > Tree")
+    c.wire(shifted.Params.Output[0], one_each.Params.Input[0])
+    clipped = c.component("Region Intersection", xf + 480, yf + 60, "Intersect")
+    c.wire(one_each.Params.Output[0], clipped.Params.Input[0]); c.wire(allowed.Params.Output[0], clipped.Params.Input[1])
+    fitted = c.component("Stream Filter", xf + 620, yf + 100, "Sets > Tree")
+    c.wire(fit, fitted.Params.Input[0])
+    c.wire(one_each.Params.Output[0], fitted.Params.Input[1]); c.wire(clipped.Params.Output[0], fitted.Params.Input[2])
+    z_each = c.component("Graft Tree", xf + 620, yf + 200, "Sets > Tree")
+    c.wire(z.Params.Output[0], z_each.Params.Input[0])
+    rise = c.component("Unit Z", xf + 740, yf + 200, V)
+    c.wire(z_each.Params.Output[0], rise.Params.Input[0])
+    placed = c.component("Move", xf + 860, yf + 120, T)
+    c.wire(fitted.Params.Output[0], placed.Params.Input[0]); c.wire(rise.Params.Output[0], placed.Params.Input[1])
+    c.group("Fit: each floor clipped to the plot, set back by `setback` (when fit is true), then lifted",
+            [inward, inset, set_back, allowed, one_each, clipped, fitted, z_each, rise, placed], (200, 200, 200))
+
+    # the podium: the plot's outline, one copy per podium floor (none when podium_floors is 0), under the tower
+    xp, yp = 380, 560
+    levels = c.component("Maximum", xp, yp, U)  # at least 1, so the series is never empty
+    c.wire(sl["podium_floors"], levels.Params.Input[0]); c.constant(levels.Params.Input[1], 1)
+    pz = c.component("Series", xp + 120, yp)
+    c.constant(pz.Params.Input[0], 0)
+    c.wire(sl["floor_height"], pz.Params.Input[1]); c.wire(levels.Params.Output[0], pz.Params.Input[2])
+    lift = c.component("Unit Z", xp + 240, yp, V)
+    c.wire(pz.Params.Output[0], lift.Params.Input[0])
+    stack = c.component("Move", xp + 360, yp, T)
+    c.wire(plot, stack.Params.Input[0]); c.wire(lift.Params.Output[0], stack.Params.Input[1])
+    has_podium = c.component("Larger Than", xp + 240, yp + 90, M)
+    c.wire(sl["podium_floors"], has_podium.Params.Input[0]); c.constant(has_podium.Params.Input[1], 0)
+    podium = c.component("Cull Pattern", xp + 480, yp + 30, "Sets > Sequence")
+    c.wire(stack.Params.Output[0], podium.Params.Input[0]); c.wire(has_podium.Params.Output[0], podium.Params.Input[1])
+    c.group("Podium: the plot's outline, once per podium floor", [levels, pz, lift, stack, has_podium, podium],
+            (200, 200, 200))
+
+    every = c.component("Merge", x2 + 940, y2 + 140, "Sets > Tree")  # podium floors first, then the tower's
+    c.wire(podium.Params.Output[0], every.Params.Input[0]); c.wire(placed.Params.Output[0], every.Params.Input[1])
+    for p in (every.Params.Input[0], every.Params.Input[1]):
+        p.DataMapping = c.gh.Kernel.GH_DataMapping.Flatten
+    floors_out = every.Params.Output[0]
     up = c.component("Unit Z", x2 + 660, y2 + 300, V)
     c.wire(sl["floor_height"], up.Params.Input[0])
     solid = c.component("Extrude", x2 + 800, y2 + 300, "Surface")
-    c.wire(placed.Params.Output[0], solid.Params.Input[0]); c.wire(up.Params.Output[0], solid.Params.Input[1])
+    c.wire(floors_out, solid.Params.Input[0]); c.wire(up.Params.Output[0], solid.Params.Input[1])
     capped = c.component("Cap Holes", x2 + 940, y2 + 300, "Surface")
     c.wire(solid.Params.Output[0], capped.Params.Input[0])
     area = c.component("Area", x2 + 940, y2 + 420, "Surface")
-    c.wire(placed.Params.Output[0], area.Params.Input[0])
+    c.wire(floors_out, area.Params.Input[0])
     gfa = c.component("Mass Addition", x2 + 1080, y2 + 420, M)
     c.wire(area.Params.Output[0], gfa.Params.Input[0])
-    height = c.component("Multiplication", x2 + 1080, y2 + 520, M)
-    c.wire(sl["floors"], height.Params.Input[0]); c.wire(sl["floor_height"], height.Params.Input[1])
-    c.group("3 · Each floor's outline, and a block one floor high", parts + [rect, scaled, turned, placed, up, solid,
-                                                                       capped, area, gfa, height], (200, 200, 200))
+    starts = c.component("End Points", x2 + 800, y2 + 520, "Curve > Analysis")  # height = the highest floor's + 1
+    c.wire(floors_out, starts.Params.Input[0])
+    levels_z = c.component("Deconstruct", x2 + 880, y2 + 520, "Vector > Point")
+    c.wire(starts.Params.Output[0], levels_z.Params.Input[0])
+    top = c.component("Bounds", x2 + 940, y2 + 520, "Maths > Domain")
+    c.wire(levels_z.Params.Output[2], top.Params.Input[0])
+    top_z = c.component("Deconstruct Domain", x2 + 1000, y2 + 520, "Maths > Domain")
+    c.wire(top.Params.Output[0], top_z.Params.Input[0])
+    height = c.component("Addition", x2 + 1080, y2 + 520, M)
+    c.wire(top_z.Params.Output[1], height.Params.Input[0]); c.wire(sl["floor_height"], height.Params.Input[1])
+    for p in (starts.Params.Input[0], levels_z.Params.Input[0], top.Params.Input[0]):
+        p.DataMapping = c.gh.Kernel.GH_DataMapping.Flatten
+    plot_area = c.component("Area", x2 + 940, y2 + 600, "Surface")
+    c.wire(plot, plot_area.Params.Input[0])
+    plot_m2 = c.component("Mass Addition", x2 + 1080, y2 + 600, M)
+    c.wire(plot_area.Params.Output[0], plot_m2.Params.Input[0])
+    podium_m2 = c.component("Multiplication", x2 + 1180, y2 + 660, M)
+    c.wire(plot_m2.Params.Output[0], podium_m2.Params.Input[0]); c.wire(sl["podium_floors"], podium_m2.Params.Input[1])
+    far = c.component("Division", x2 + 1180, y2 + 480, M)  # floor area ratio: floor area / plot area
+    c.wire(gfa.Params.Output[0], far.Params.Input[0]); c.wire(plot_m2.Params.Output[0], far.Params.Input[1])
+    # clipped: the tower's floor area before fitting minus after (0 when fit is off)
+    before = c.component("Area", x2 + 940, y2 + 680, "Surface")
+    c.wire(shifted.Params.Output[0], before.Params.Input[0])
+    before_m2 = c.component("Mass Addition", x2 + 1080, y2 + 680, M)
+    c.wire(before.Params.Output[0], before_m2.Params.Input[0])
+    after = c.component("Area", x2 + 940, y2 + 740, "Surface")
+    c.wire(placed.Params.Output[0], after.Params.Input[0])
+    after_any = c.component("Merge", x2 + 1020, y2 + 740, "Sets > Tree")  # add a 0, so no floors left gives 0
+    c.wire(after.Params.Output[0], after_any.Params.Input[0]); c.constant(after_any.Params.Input[1], 0.0)
+    for p in (after.Params.Input[0], after_any.Params.Input[0]):
+        p.DataMapping = c.gh.Kernel.GH_DataMapping.Flatten
+    after_m2 = c.component("Mass Addition", x2 + 1080, y2 + 740, M)
+    c.wire(after_any.Params.Output[0], after_m2.Params.Input[0])
+    clipped_m2 = c.component("Subtraction", x2 + 1180, y2 + 710, M)
+    c.wire(before_m2.Params.Output[0], clipped_m2.Params.Input[0]); c.wire(after_m2.Params.Output[0], clipped_m2.Params.Input[1])
+    cents = c.component("Multiplication", x2 + 1180, y2 + 780, M)  # to 0.01 m2, so 'nothing clipped' reads 0
+    c.wire(clipped_m2.Params.Output[0], cents.Params.Input[0]); c.constant(cents.Params.Input[1], 100)
+    whole = c.component("Round", x2 + 1260, y2 + 780, U)
+    c.wire(cents.Params.Output[0], whole.Params.Input[0])
+    not_below = c.component("Maximum", x2 + 1340, y2 + 780, U)
+    c.wire(whole.Params.Output[0], not_below.Params.Input[0]); c.constant(not_below.Params.Input[1], 0)
+    clipped_out = c.component("Division", x2 + 1420, y2 + 780, M)
+    c.wire(not_below.Params.Output[0], clipped_out.Params.Input[0]); c.constant(clipped_out.Params.Input[1], 100)
+    c.group("3 · Each floor's outline, and a block one floor high", parts + [
+        rect, scaled, turned, shifted, every, up, solid, capped, area, gfa, starts, levels_z, top, top_z, height,
+        plot_area, plot_m2, podium_m2, far, before, before_m2, after, after_any, after_m2, clipped_m2, cents, whole, not_below,
+        clipped_out],
+        (200, 200, 200))
 
-    # beyond the plot: for every floor corner outside the plot, its distance to the plot's edge; the largest
-    import Rhino
-    g = Rhino.Geometry
-    plot = c._place(c.gh.Kernel.Parameters.Param_Curve(), 40, 520, "in:plot")
-    c.constant(plot, g.Rectangle3d(g.Plane.WorldXY, g.Point3d(-15, -15, 0), g.Point3d(15, 15, 0)).ToNurbsCurve())
-    x3, y3 = 960, 700
-    corners = c.component("Control Points", x3, y3, "Curve")
-    c.wire(placed.Params.Output[0], corners.Params.Input[0])
+    # beyond the plot: for every point on a tower floor's outline that lies outside the plot, its distance to
+    # the plot's edge; the largest. Points every 1/64 of the outline, plus its corners (the podium is the plot).
+    x3, y3 = 960, 900
+    spread = c.component("Divide Curve", x3 - 120, y3, "Curve > Division")
+    c.wire(placed.Params.Output[0], spread.Params.Input[0]); c.constant(spread.Params.Input[1], 64)
+    spread.Params.Input[0].DataMapping = c.gh.Kernel.GH_DataMapping.Flatten
+    c.constant(spread.Params.Input[2], True)
+    kinks = c.component("Discontinuity", x3 - 120, y3 + 90, "Curve > Analysis")
+    c.wire(placed.Params.Output[0], kinks.Params.Input[0]); c.constant(kinks.Params.Input[1], 1)
+    kinks.Params.Input[0].DataMapping = c.gh.Kernel.GH_DataMapping.Flatten
+    corners = c.component("Merge", x3, y3, "Sets > Tree")
+    c.wire(spread.Params.Output[0], corners.Params.Input[0]); c.wire(kinks.Params.Output[0], corners.Params.Input[1])
     flat3d = c.component("Flatten Tree", x3 + 60, y3, "Sets > Tree")
     c.wire(corners.Params.Output[0], flat3d.Params.Input[0])
     xyz = c.component("Deconstruct", x3 + 120, y3 + 120, "Vector > Point")
@@ -261,15 +390,21 @@ def make_tower():
     c.wire(none.Params.Output[0], order.Params.Input[0])
     furthest = c.component("List Item", x3 + 880, y3, "Sets > List")
     c.wire(order.Params.Output[0], furthest.Params.Input[0]); c.constant(furthest.Params.Input[1], -1)
-    c.group("4 · How far any floor corner reaches beyond the plot (0 if the tower stays inside)",
-            [corners, flat3d, xyz, flat, inside, outside, edge, keep, none, order, furthest], (200, 200, 200))
-    c.group("Inputs: the eight tower parameters, and the plot", inputs_group + [plot], INPUTS)
+    c.group("4 · How far any floor reaches beyond the plot (0 if the tower stays inside)",
+            [spread, kinks, corners, flat3d, xyz, flat, inside, outside, edge, keep, none, order, furthest],
+            (200, 200, 200))
+    c.group("Inputs: the tower parameters, and the plot", inputs_group + [plot], INPUTS)
 
-    outs = [c.output("out:floors", placed.Params.Output[0], x2 + 1260, y2 + 140),
-            c.output("out:mass", capped.Params.Output[0], x2 + 1260, y2 + 300),
-            c.output("out:gfa_m2", gfa.Params.Output[0], x2 + 1260, y2 + 420, panel=True),
-            c.output("out:height_m", height.Params.Output[0], x2 + 1260, y2 + 520, panel=True),
-            c.output("out:beyond_plot_m", furthest.Params.Output[0], x2 + 1260, y2 + 620, panel=True)]
+    ox = x2 + 1360
+    outs = [c.output("out:floors", floors_out, ox, y2 + 140),
+            c.output("out:mass", capped.Params.Output[0], ox, y2 + 300),
+            c.output("out:gfa_m2", gfa.Params.Output[0], ox, y2 + 400, panel=True),
+            c.output("out:height_m", height.Params.Output[0], ox, y2 + 480, panel=True),
+            c.output("out:far", far.Params.Output[0], ox, y2 + 560, panel=True),
+            c.output("out:plot_m2", plot_m2.Params.Output[0], ox, y2 + 640, panel=True),
+            c.output("out:podium_m2", podium_m2.Params.Output[0], ox, y2 + 720, panel=True),
+            c.output("out:clipped_m2", clipped_out.Params.Output[0], ox, y2 + 880, panel=True),
+            c.output("out:beyond_plot_m", furthest.Params.Output[0], ox, y2 + 960, panel=True)]
     c.group("Outputs", outs, OUTPUTS)
     c.save(ROOT / "kits" / "site" / "tools" / "tower" / "tower.gh")
 
@@ -511,8 +646,10 @@ SITE_COLOURS = {"Plot": (200, 40, 40), "Park": (90, 160, 80), "River": (70, 130,
                 "Neighbours": (150, 150, 150)}
 
 
-def make_site():
-    """site.3dm: plot, park, river, viewpoints on the river and neighbouring blocks, saved for Rhino 8 and 9."""
+def write_site(layers, path, views=()):
+    """Write a site file: layers {name: (colour, [geometry])} under a parent layer "Site", in metres, saved for
+    Rhino 8 and 9. `views`: named views [(name, camera location, target, lens mm)], so every picture is framed
+    the same way."""
     import Rhino
     import System
     g = Rhino.Geometry
@@ -523,41 +660,158 @@ def make_site():
     parent.Name = "Site"
     model.AllLayers.Add(parent)
     parent_id = model.AllLayers.FindName("Site", System.Guid.Empty).Id
-    for name, things in SITE.items():
+    for name, (colour, things) in layers.items():
         layer = Rhino.DocObjects.Layer()
         layer.Name, layer.ParentLayerId = name, parent_id
-        layer.Color = System.Drawing.Color.FromArgb(*SITE_COLOURS[name])
+        layer.Color = System.Drawing.Color.FromArgb(*colour)
         model.AllLayers.Add(layer)
-        index = model.AllLayers.FindName(name, parent_id).Index
         attributes = Rhino.DocObjects.ObjectAttributes()
-        attributes.LayerIndex = index
-        for kind, value in things.items():
-            if kind == "rectangle":
-                x0, y0, x1, y1 = value
-                model.Objects.AddCurve(g.Rectangle3d(g.Plane.WorldXY, g.Point3d(x0, y0, 0), g.Point3d(x1, y1, 0))
-                                       .ToNurbsCurve(), attributes)
-            elif kind == "surface":
-                x0, y0, x1, y1 = value
-                surface = g.PlaneSurface(g.Plane.WorldXY, g.Interval(x0, x1), g.Interval(y0, y1))
-                model.Objects.AddBrep(g.Brep.CreateFromSurface(surface), attributes)
-            elif kind == "points":
-                for p in value:
-                    model.Objects.AddPoint(g.Point3d(*p), attributes)
-            elif kind == "boxes":
-                for x0, y0, x1, y1, h in value:
-                    box = g.Box(g.Plane.WorldXY, g.Interval(x0, x1), g.Interval(y0, y1), g.Interval(0, h))
-                    model.Objects.AddBrep(box.ToBrep(), attributes)
-    path = ROOT / "kits" / "site" / "site" / "site.3dm"
+        attributes.LayerIndex = model.AllLayers.FindName(name, parent_id).Index
+        for thing in things:
+            if isinstance(thing, g.Point3d):
+                model.Objects.AddPoint(thing, attributes)
+            elif isinstance(thing, g.Curve):
+                model.Objects.AddCurve(thing, attributes)
+            else:
+                model.Objects.AddBrep(thing, attributes)
+    if views:  # a named view can only be made from a real viewport: borrow the open Rhino's, then put it back
+        doc = Rhino.RhinoDoc.ActiveDoc
+        port = doc.Views.ActiveView.ActiveViewport
+        name_before = port.Name
+        port.PushViewProjection()
+        for name, eye, target, lens in views:
+            port.ChangeToPerspectiveProjection(True, float(lens))
+            port.SetCameraLocations(g.Point3d(*target), g.Point3d(*eye))
+            port.CameraUp = g.Vector3d.ZAxis
+            index = doc.NamedViews.Add(name, port.Id)
+            model.AllNamedViews.Add(doc.NamedViews[index])
+            doc.NamedViews.Delete(index)
+        port.PopViewProjection()
+        port.Name = name_before
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if not model.Write(str(path), 8):
         raise IOError(f"Could not write {path}")
-    print("wrote", path.relative_to(ROOT).as_posix())
+    # A named view borrowed from a viewport that wasn't the right one is written with no camera (it happened once,
+    # through the MCP): read the file back and check each view's camera is where it was asked to be.
+    written = {v.Name: v.Viewport.CameraLocation for v in Rhino.FileIO.File3dm.Read(str(path)).AllNamedViews}
+    for name, eye, _, _ in views:
+        if name not in written or written[name].DistanceTo(g.Point3d(*eye)) > 0.01:
+            raise IOError(f"{path}: the named view '{name}' was written without its camera. Run this in Rhino "
+                          f"with a document open and a Perspective view.")
+    print("wrote", path.relative_to(ROOT).as_posix() if ROOT in path.parents else path)
+
+
+def make_site():
+    """site.3dm: plot, park, river, viewpoints on the river and neighbouring blocks."""
+    import Rhino
+    g = Rhino.Geometry
+    layers = {}
+    for name, things in SITE.items():
+        made = []
+        for kind, value in things.items():
+            if kind == "rectangle":
+                x0, y0, x1, y1 = value
+                made.append(g.Rectangle3d(g.Plane.WorldXY, g.Point3d(x0, y0, 0), g.Point3d(x1, y1, 0)).ToNurbsCurve())
+            elif kind == "surface":
+                x0, y0, x1, y1 = value
+                surface = g.PlaneSurface(g.Plane.WorldXY, g.Interval(x0, x1), g.Interval(y0, y1))
+                made.append(g.Brep.CreateFromSurface(surface))
+            elif kind == "points":
+                made += [g.Point3d(*p) for p in value]
+            elif kind == "boxes":
+                made += [g.Box(g.Plane.WorldXY, g.Interval(x0, x1), g.Interval(y0, y1), g.Interval(0, h)).ToBrep()
+                         for x0, y0, x1, y1, h in value]
+        layers[name] = (SITE_COLOURS[name], made)
+    write_site(layers, ROOT / "kits" / "site" / "site" / "site.3dm")
+
+
+DUMBO_COLOURS = dict(SITE_COLOURS, Context=(205, 205, 205), Bridge=(120, 110, 100))
+DUMBO_VIEWS = [("Aerial", (-210, 290, 210), (0, 20, 30), 35),  # from above the river, to the north-west
+               ("From the river", (-60, 330, 1.6), (0, 0, 45), 35),  # a passenger on the East River ferry
+               ("From the park", (-20, 120, 1.6), (0, 0, 40), 24)]  # on the lawn, looking back at the plot
+
+
+def make_dumbo(path=None):
+    """dumbo.3dm: Session 3's real site in Brooklyn, from scripts/data/dumbo.json (made by make_site_nyc.py).
+    Same layer names as site.3dm, so the measures work on it unchanged; plus Context (buildings further away,
+    for the picture and for sun studies that want them) and Bridge (the Manhattan Bridge's deck, approximate)."""
+    import json
+    import Rhino
+    g = Rhino.Geometry
+    site = json.loads((ROOT / "scripts" / "data" / "dumbo.json").read_text(encoding="utf-8"))
+
+    def outline(ring, z=0.0):
+        points = [g.Point3d(x, y, z) for x, y in ring]
+        curve = g.PolylineCurve(points + points[:1])
+        if curve.ClosedCurveOrientation(g.Vector3d.ZAxis) != g.CurveOrientation.CounterClockwise:
+            curve.Reverse()
+        return curve
+
+    def flat(ring):
+        return g.Brep.CreatePlanarBreps(outline(ring), 0.001)[0]
+
+    def block(ring, bottom, top):
+        surface = g.Surface.CreateExtrusion(outline(ring, bottom), g.Vector3d(0, 0, top - bottom))
+        return surface.ToBrep().CapPlanarHoles(0.001)
+
+    joined = g.Curve.CreateBooleanUnion([outline(r) for r in site["plot"]], 0.01)
+    if len(joined) != 1:
+        raise ValueError(f"The plot's lots didn't join into one outline ({len(joined)} pieces)")
+    plot = joined[0]
+    plot.RemoveShortSegments(0.05)
+    simple = plot.Simplify(g.CurveSimplifyOptions.All, 0.01, 0.1)
+    plot = simple or plot
+    if plot.ClosedCurveOrientation(g.Vector3d.ZAxis) != g.CurveOrientation.CounterClockwise:
+        plot.Reverse()
+    def off_the_plot(ring):
+        """The building's outline, trimmed where it overlaps the plot. Lots and footprints come from different
+        surveys and disagree by a metre or so; the lot line wins, so the plot and the building share a wall."""
+        curve = outline(ring)
+        if not g.Curve.PlanarCurveCollision(curve, plot, g.Plane.WorldXY, 0.01):
+            return curve, 0.0
+        pieces = g.Curve.CreateBooleanDifference(curve, plot, 0.01)
+        if not pieces:
+            return curve, 0.0
+        kept = max(pieces, key=lambda p: g.AreaMassProperties.Compute(p).Area)
+        return kept, g.AreaMassProperties.Compute(curve).Area - g.AreaMassProperties.Compute(kept).Area
+
+    def block_from(curve, top):
+        surface = g.Surface.CreateExtrusion(curve, g.Vector3d(0, 0, top))
+        return surface.ToBrep().CapPlanarHoles(0.001)
+
+    buildings = {"neighbours": [], "context": []}
+    for b in site["buildings"]:
+        curve, removed = off_the_plot(b["ring"])
+        if removed > 0.01:
+            print(f"trimmed {removed:.1f} m2 off a {b['height']:.0f} m {b['kind'][:-1]} (BIN {b.get('bin')}) at the lot line")
+        made = block_from(curve, b["height"])
+        if made:
+            buildings[b["kind"]].append(made)
+    bridge = site["bridge"]
+    layers = {
+        "Plot": [plot],
+        "Park": [flat(r) for r in site["park"]],
+        "River": [flat(r) for r in site["river"]],
+        "River views": [g.Point3d(*p) for p in site["river_views"]],
+        "Neighbours": buildings["neighbours"],
+        "Context": buildings["context"],
+        "Bridge": [block(bridge["ring"], bridge["bottom"], bridge["top"])],
+    }
+    write_site({k: (DUMBO_COLOURS[k], v) for k, v in layers.items()},
+               path or ROOT / "kits" / "dumbo" / "site" / "dumbo.3dm", DUMBO_VIEWS)
+    a = g.AreaMassProperties.Compute(plot)
+    box = plot.GetBoundingBox(True)
+    print(f"plot {a.Area:.1f} m2, centre ({a.Centroid.X:.2f}, {a.Centroid.Y:.2f}), {box.Max.X - box.Min.X:.1f} x "
+          f"{box.Max.Y - box.Min.Y:.1f} m; {len(buildings['neighbours'])} neighbours, {len(buildings['context'])} "
+          f"context")
 
 
 def main():
     make_sum()
     make_tower()
     make_site()
+    make_dumbo()
     make_park_sun()
     make_neighbours_sun()
     make_river_view()

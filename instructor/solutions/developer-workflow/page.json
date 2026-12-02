@@ -1,0 +1,11 @@
+{
+  "title": "Plymouth Street: tower options",
+  "client": "developer",
+  "client_name": "Dana Reyes",
+  "intro": "Tell us what you'd like on the Plymouth Street plot. We'll write a short brief for you to check, then show you three options with pictures and the numbers that matter to you. Nothing goes ahead until you've answered.",
+  "fields": [
+    {"name": "wish", "question": "What would you like here? In your own words.", "type": "text"},
+    {"name": "floors_in_mind", "question": "How many floors do you have in mind?", "type": "number", "min": 1, "max": 80, "step": 1, "unit": "floors"},
+    {"name": "matters_most", "question": "What matters most to you?", "type": "choice", "choices": ["Most flats", "River views", "On the skyline"]}
+  ]
+}
