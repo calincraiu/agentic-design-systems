@@ -68,7 +68,7 @@ description: Runs <client name>'s design workflow on the DUMBO site, from their 
 
 # <Client> workflow
 
-For <client name> (`clients/<card>.md`). The site is `site/dumbo.3dm`: Rhino must have it open (File › Open). If the Rhino context shows no `Site` layers, ask the student to open it, and wait.
+For <client name> (`clients/<card>.md`). The site is `site/dumbo.3dm`: Rhino must have it open (File › Open). Before any other Rhino call, find that Rhino as the `grasshopper` skill's *Which Rhino* says (`list_slots`, then pass its `slot` on every call, snapshots included). If the Rhino context shows no `Site` layers, ask the student to open it, and wait.
 
 Everything for one request goes in `projects/<project>/`, in the files and formats `projects/README.md` gives. **Update `status.json` at every step**, so the client page always shows where the work is.
 

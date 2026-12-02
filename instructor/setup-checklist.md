@@ -12,7 +12,7 @@ Don't make your own folder yet: we do that together. Session 1 doesn't need Rhin
 ## Students: before Session 2 (send a week ahead)
 
 - [ ] **Rhino 8 or 9** opens and Grasshopper starts (type `Grasshopper` in Rhino).
-- [ ] **RhinoAI's MCP server** is connected to the Claude desktop app's Code tab. It comes with Rhino 9; on Rhino 8 it has to be installed. To check, ask Claude in the Code tab "What's open in Rhino right now?": the reply should show a Rhino tool call, not a guess.
+- [ ] **RhinoAI's MCP server** is connected to the Claude desktop app's Code tab. It comes with Rhino 9; on Rhino 8 it has to be installed. To check, open Rhino and ask Claude in the Code tab "Use list_slots to find my Rhino, then tell me what's open in it.": the reply should show a Rhino tool call, not a guess.
 - [ ] **Ladybug Tools** is installed (its own installer). **On Rhino 9** there's one more step, because the installer only sets up Rhino 6 to 8 (see below).
 - [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`. Its Rhino step checks Rhino, Grasshopper and Ladybug. Bring any error message to the session.
 
@@ -75,7 +75,7 @@ From the zip, on **Windows and a Mac**, in the desktop app's Code tab, ideally w
 On **Windows and a Mac**, and on **Rhino 8 and Rhino 9** (the kits are built in Rhino 9; nothing has been run on Rhino 8 or a Mac yet):
 
 - [ ] `/setup-course` in the course folder: the Rhino step prints `sum = 3`, and a `location` line for London from `park_sun`.
-- [ ] The Rhino MCP in the **desktop app's Code tab** (not only in VS Code): how a student connects it on each OS, and whether it uses the Rhino they opened or starts its own.
+- [ ] The Rhino MCP in the **desktop app's Code tab** (not only in VS Code): how a student connects it on each OS, and that it uses the Rhino they opened. Restart Rhino, then in a new session run a Grasshopper tool: no second Rhino should appear. Also check `list_slots` finds a freshly opened Rhino before anything else has been run in it.
 - [ ] `kits/sum/tools/sum/sum.gh`, `kits/site/tools/tower/tower.gh`, the four measures and `instructor/solutions/daylit/daylit.gh` open in Grasshopper on Rhino 8, with no missing components.
 - [ ] `site/site.3dm` opens in Rhino 8, in metres.
 - [ ] In an empty folder with the `gh` kit: `sum.gh` built by hand following slide 7, then run by Claude from a new session (slide 9): a receipt for 12.5 + 30, a refusal for 2000 + 1.

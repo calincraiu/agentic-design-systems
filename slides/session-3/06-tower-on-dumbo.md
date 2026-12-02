@@ -9,7 +9,7 @@
 4. **Ask** `park_sun` to measure it, with the inputs in the last row of its contract. **Open** the receipt: which city's sun did it use?
 5. **Measure again** with New York's sun, and compare.
 
-<div data-widget="takeaway" data-kit="gh,measures,site,dumbo" data-replace="tools/tower/tower.gh,tools/tower/tower.md,tools/terraces/terraces.md"></div>
+<div data-widget="takeaway" data-kit="gh,measures,site,dumbo" data-replace=".claude/skills/grasshopper/SKILL.md,tools/tower/tower.gh,tools/tower/tower.md,tools/terraces/terraces.md"></div>
 
 > **You're done when** a tower with a podium stands on the DUMBO site and `park_sun` has measured it with New York's sun.
 
@@ -18,7 +18,7 @@
 A tower on the real site, measured by one of the course's measures. Everything comes from the kits, so it works in your Session 2 folder or in a new empty one.
 
 #### Steps
-1. **Take** the `gh`, `measures`, `site` and `dumbo` kits with the prompt on the slide. *Files you already have are skipped. If you have an older tower tool, it moves to `old/tools/tower/`: the new one has five more inputs and gives the same results as before when they're left at 0 (and `fit` at false).*
+1. **Take** the `gh`, `measures`, `site` and `dumbo` kits with the prompt on the slide. *Files you already have are skipped. If you have an older tower tool, it moves to `old/tools/tower/`: the new one has five more inputs and gives the same results as before when they're left at 0 (and `fit` at false). An older `grasshopper` skill moves to `old/` too: the new one uses the Rhino you already have open.*
 2. **Open** `site/dumbo.3dm` with File › Open. *Not Import: the file is in metres.*
 3. **Start** a new session and ask in plain words, e.g. *"Put a 30-floor tower on the DUMBO plot: rounded corners, lined up with Plymouth Street, on a 4-floor podium."* Claude reads the contract and should give the tower `plot = layer:Site::Plot`, `corners`, `rotation` and `podium_floors`.
     - If the podium is a 30 × 30 m square: Claude left out `plot`. Ask it to use the site's plot.

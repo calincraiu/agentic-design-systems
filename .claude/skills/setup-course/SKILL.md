@@ -18,7 +18,7 @@ Get this computer ready for the course, explaining each step in one plain senten
 3. **Add and dice tools.** Run `uv run kits/add/tools/add.py 2 2` and `uv run kits/dice/tools/dice.py --count 2`, and show the results.
 4. **Tower tool.** Run `uv run kits/tower/tools/tower/tower.py --floors 8 --label "setup test"`. It should print metrics and an image path.
 5. **Rhino (Session 2 on).** Ask whether the student has Rhino 8 or 9 installed. If not, skip to the summary: Session 1 doesn't need it.
-   - **Rhino tools.** Use the Rhino MCP tool `get_context`. If you have no Rhino tools at all, the RhinoAI MCP server isn't connected to this app: say so, and point the student to the Session 2 setup checklist. Don't try to install or configure it yourself.
+   - **Rhino tools.** Ask the student to open Rhino. Call the Rhino MCP tool `list_slots` first, then `get_context` with the `slotId` it lists, and pass that `slot` on the `run_python` calls below. If the list is empty although Rhino is open, say the MCP can't see it, and don't start another Rhino unless they ask. If you have no Rhino tools at all, the RhinoAI MCP server isn't connected to this app: say so, and point the student to the Session 2 setup checklist. Don't try to install or configure it yourself.
    - **Grasshopper.** With the Rhino MCP tool `run_python`, send exactly this script, with this folder's full path (forward slashes). It should print `sum = 3`:
      ```python
      import runpy

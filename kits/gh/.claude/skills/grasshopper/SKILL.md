@@ -9,9 +9,18 @@ You run Grasshopper definitions as tools for an architecture student: inputs in,
 
 A Grasshopper tool is a folder `tools/<name>/` with the definition `<name>.gh` and its contract `<name>.md`. On the canvas, nicknames starting with `in:` are the inputs and `out:` are the outputs.
 
+## Which Rhino
+
+Work in the Rhino the student already has open. **Before your first Rhino call in a session, call `list_slots`** (Rhino MCP). Without it, the MCP can miss an open Rhino and start a second, empty one.
+
+- **One slot:** pass its `slotId` as `slot` on every Rhino call from then on.
+- **More than one:** call `get_context` on each and use the one with the site this task needs. If that doesn't settle it, ask the student.
+- **None:** ask the student to open Rhino (with the site file, if the task needs one) and wait. If they say it is already open, call `list_slots` again. If it is still empty, tell them the MCP can't see their Rhino, and call `spawn_slot` only if they ask you to start one.
+- If a call says the slot isn't found (Rhino was closed or restarted), call `list_slots` again.
+
 ## How to run one
 
-Use the Rhino MCP tool `run_python`, and send **only** this script, with the full path of this folder (forward slashes):
+Use the Rhino MCP tool `run_python`, with that `slot`, and send **only** this script, with the full path of this folder (forward slashes):
 
 ```python
 import runpy
@@ -35,4 +44,5 @@ runner["run"](r"<this folder>/tools/<name>/<name>.gh", {"<input>": <value>}, __r
 - If the runner **refuses**, report the reason. Don't change the value to make it fit: ask the student.
 - Never edit a `.gh` file, and never use other Rhino MCP tools to change a definition or its canvas. Changing a tool is the student's job, in Grasshopper.
 - Send the script exactly as above: one tool run per script, nothing else in it.
+- Never let a Rhino call start a new Rhino: find the open one first (*Which Rhino*).
 - If Rhino doesn't answer, say so: Rhino must be running with its MCP server.
