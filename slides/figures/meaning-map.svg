@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-label="A map of meaning, drawn by hand to explain the idea. Every passage in the folder is a dot, placed so that passages that mean similar things sit close together: a group about height and setbacks, a group about floor area, a group about the historic district and the Landmarks Commission's approval. Step one: the question what height may we build lands among the height passages. Step two: the question do we need permission to build here lands next to the passage about the Landmarks Commission's permits, although the two share no word. Step three: a small model turns each passage and the question into numbers, an embedding, and the search fetches the nearest">
+  <rect class="hair" x="20" y="20" width="820" height="400" style="fill:none"/>
+  <text class="small" x="36" y="46">nearer = more similar in meaning (drawn by hand)</text>
+
+  <!-- the passages, always shown -->
+  <g>
+    <circle cx="170" cy="150" r="9" class="ink-fill"/><text class="small" x="186" y="146">23-432 height table</text>
+    <circle cx="140" cy="210" r="9" class="ink-fill"/><text class="small" x="156" y="216">23-433 setbacks</text>
+    <circle cx="250" cy="250" r="9" class="ink-fill"/><text class="small" x="266" y="256">35-632 heights in C6</text>
+    <circle cx="420" cy="350" r="9" class="ink-fill"/><text class="small" x="436" y="356">23-22 floor area ratio</text>
+    <circle cx="500" cy="300" r="9" class="ink-fill"/><text class="small" x="516" y="306">34-112 C6-2A is R8A</text>
+    <circle cx="640" cy="110" r="9" class="ink-fill"/><text class="small" x="610" y="86">historic district, 2007</text>
+    <circle cx="700" cy="170" r="9" class="ink-fill"/><text class="small" x="600" y="200">LPC permits before work</text>
+  </g>
+
+  <!-- 1 · a question about height -->
+  <g data-step="1">
+    <circle cx="190" cy="196" r="12" style="fill:var(--accent)"/>
+    <circle cx="190" cy="196" r="78" style="fill:none;stroke:var(--accent);stroke-width:2" class="dash"/>
+    <text class="body" x="870" y="80" style="fill:var(--accent)">“What height may</text>
+    <text class="body" x="870" y="108" style="fill:var(--accent)">we build?”</text>
+    <text class="small" x="870" y="136">lands among the height passages</text>
+  </g>
+
+  <!-- 2 · a question with no shared word -->
+  <g data-step="2">
+    <circle cx="720" cy="140" r="12" style="fill:var(--blue)"/>
+    <circle cx="690" cy="140" r="64" style="fill:none;stroke:var(--blue);stroke-width:2" class="dash"/>
+    <text class="body" x="870" y="200" style="fill:var(--blue)">“Do we need</text>
+    <text class="body" x="870" y="228" style="fill:var(--blue)">permission here?”</text>
+    <text class="small" x="870" y="256">lands by “permits”:</text>
+    <text class="small" x="870" y="278">no word in common</text>
+  </g>
+
+  <!-- 3 · how -->
+  <g data-step="3">
+    <text x="870" y="340" style="font-weight:600">A small model turns each</text>
+    <text x="870" y="368" style="font-weight:600">passage into numbers:</text>
+    <text x="870" y="396" style="font-weight:600">an embedding.</text>
+    <text class="small" x="870" y="424">The search fetches the nearest.</text>
+  </g>
+</svg>

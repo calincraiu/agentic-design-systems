@@ -450,3 +450,24 @@ details.behind pre { margin: 6px 0 0; font-size: 0.8em; max-height: 320px; }
 .shot .contact img { position: absolute; left: -27.27%; top: -42.86%; width: 129.29%; height: auto; max-width: none;
   aspect-ratio: auto; transform: none; object-fit: fill; }
 .shot .contact figcaption { display: none; }
+
+/* retrieve widget (Session 4): the folder, scored, beside the desk */
+.rag-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.rag-presets button { text-transform: none; letter-spacing: 0; }
+.rag { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; margin-top: 8px; }
+.rag h5 { margin: 0 0 6px; font-family: var(--mono); font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
+.rag-folder { max-height: 44vh; overflow: auto; }
+.rag-row { display: grid; grid-template-columns: 1fr 90px 2.6em; gap: 8px; align-items: center; font-family: var(--mono); font-size: 0.78em; padding: 1px 4px; }
+.rag-row.on { background: var(--accent-soft); }
+.rag-row.zero { color: var(--muted); opacity: 0.6; }
+.rag-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 0.85em; color: var(--muted); }
+.rag-row .rag-name { color: inherit; font-size: 1em; }
+.rag-bar { height: 8px; background: var(--sunk); border: 1px solid var(--line); }
+.rag-bar i { display: block; height: 100%; background: var(--accent); }
+.rag-score { text-align: right; }
+.rag-desk { border: 2px solid var(--accent); padding: 10px 12px; background: var(--sunk); max-height: 44vh; overflow: auto; }
+.rag-page { border-bottom: 1px solid var(--line); padding: 6px 0; }
+.rag-page:last-child { border-bottom: 0; }
+.rag-page p { margin: 4px 0 0; white-space: pre-wrap; font-size: 0.92em; }
+.rag-page mark { background: var(--accent); color: #fff; padding: 0 2px; }
+.rag-left { margin: 10px 0 4px; }

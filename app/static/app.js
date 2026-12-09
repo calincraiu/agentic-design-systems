@@ -550,9 +550,61 @@ async function clientsWidget(root) {
     el("div", { class: "side" }, cards, "guess" in root.dataset ? reveal : null)));
 }
 
+// ---------------------------------------------------------------- retrieve (Session 4: what RAG does, on the regs kit)
+// Ask a question; every passage in regs/ gets a score for the words it shares with it; the best few go on
+// "the desk", the only text the model would read. data-questions: presets separated by |. data-k: desk size.
+// data-ask="n" runs the n-th preset when the slide opens.
+function retrieveWidget(root) {
+  const k = Number(root.dataset.k || 3);
+  const box = el("input", { type: "text", value: "", placeholder: "Ask the folder a question", style: "flex:1" });
+  const go = el("button", { onclick: () => ask(box.value) }, "Search");
+  box.addEventListener("keydown", e => { if (e.key === "Enter") ask(box.value); });
+  const presets = (root.dataset.questions || "").split("|").filter(Boolean)
+    .map(q => el("button", { class: "ghost", onclick: () => { box.value = q; ask(q); } }, q));
+  const folder = el("div", { class: "rag-folder" });
+  const desk = el("div", { class: "rag-desk" });
+  const out = el("div");
+  const mark = (text, hits) => {
+    if (!hits.length) return [text];
+    const re = new RegExp(String.raw`\b(${hits.map(w => w.replace(/[^a-z0-9-]/g, "")).join("|")})s?\b`, "gi");
+    const parts = []; let last = 0;
+    for (const m of text.matchAll(re)) { parts.push(text.slice(last, m.index), el("mark", {}, m[0])); last = m.index + m[0].length; }
+    return [...parts, text.slice(last)];
+  };
+  const name = p => `${p.file.replace(/^regs\//, "")} · ${p.heading}`;
+  // As the page reads, not its Markdown: no table rule lines, quote marks or bold stars.
+  const tidy = text => text.replace(/^\|[-| :]+\|$\n?/gm, "").replace(/^> /gm, "").replace(/\*\*/g, "");
+  async function ask(q) {
+    if (!q.trim()) return;
+    go.disabled = true;
+    try {
+      const r = await getJSON(`/api/retrieve?k=${k}&q=${encodeURIComponent(q)}`);
+      const top = Math.max(...r.passages.map(p => p.score), 1);
+      const onDesk = new Set(r.desk.map(p => p.text));
+      folder.replaceChildren(el("h5", {}, `The folder: ${r.passages.length} passages, scored`), ...r.passages.map(p =>
+        el("div", { class: "rag-row" + (onDesk.has(p.text) ? " on" : "") + (p.score ? "" : " zero") },
+          el("span", { class: "rag-name" }, name(p)),
+          el("span", { class: "rag-bar" }, el("i", { style: `width:${100 * p.score / top}%` })),
+          el("span", { class: "rag-score" }, p.score.toFixed(1)))));
+      desk.replaceChildren(el("h5", {}, `The desk: what the model reads (top ${k})`),
+        ...(r.desk.length ? r.desk.map(p => el("div", { class: "rag-page" },
+          el("div", { class: "rag-name" }, name(p)), el("p", {}, ...mark(tidy(p.text), p.matched)))) :
+          [el("p", { class: "muted" }, "Nothing shares a word with the question: the desk is empty.")]));
+      out.replaceChildren(
+        el("p", { class: "rag-left" }, el("strong", {}, "Not on the desk: "), r.left_out.map(f => f.replace(/^regs\//, "")).join(" · ") || "nothing"),
+        el("details", { class: "behind" }, el("summary", {}, "Behind the scenes: how the passages were scored"),
+          el("p", {}, `Words searched for: ${r.words.join(", ")}. Common words (the, what, may…) are dropped. A passage scores for each word it shares with the question, more for words that are rare in the folder and a little more for words it repeats. This is keyword search: "build" doesn't find "building", and "permission" doesn't find "permits". Real systems usually match by meaning instead (embeddings).`)));
+    } catch (e) { out.replaceChildren(el("p", { class: "err" }, e.message)); }
+    go.disabled = false;
+  }
+  root.append(el("h4", {}, "Search the regs/ folder"), el("div", { class: "row" }, box, go),
+    el("div", { class: "rag-presets" }, presets), el("div", { class: "rag" }, folder, desk), out);
+  if (root.dataset.ask) presets[Number(root.dataset.ask) - 1]?.click();  // data-ask="n": start on the n-th question
+}
+
 // ---------------------------------------------------------------- wiring
 const WIDGETS = { add: addWidget, dice, "llm-vs-tool": llmVsTool, tries, tower: towerWidget, file: fileWidget, skill: skillWidget,
-  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact, clients: clientsWidget };
+  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact, clients: clientsWidget, retrieve: retrieveWidget };
 const UNBOXED = new Set(["figure", "contact"]);
 const loading = [...document.querySelectorAll("[data-widget]")].map(root => {
   const make = WIDGETS[root.dataset.widget];

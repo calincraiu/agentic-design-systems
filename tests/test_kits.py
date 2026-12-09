@@ -552,3 +552,53 @@ def test_the_page_serves_the_site_plan_and_nothing_else_from_site(tmp_path):
     assert s.served_file(site, ["SOURCES.md"]) is None
     assert s.served_file(site, ["..", ".claude", "skills", "dumbo-workflow", "client.json"]) is None
     assert s.served_file(None, ["plan.svg"]) is None
+
+
+# Session 4 ---------------------------------------------------------------------
+
+THEME_HEADINGS = ["### The client", "### In their words", "### What they decide", "### What good might mean",
+                  "### Where numbers could come from", "### Could use"]
+
+
+def test_every_theme_card_has_the_same_parts_and_the_hat_lists_them_all():
+    import re
+    page = (KITS.parent / "slides" / "themes.md").read_text(encoding="utf-8")
+    cards = re.split(r"^## ", page, flags=re.MULTILINE)[1:]
+    assert len(cards) == 12  # the draw rolls a 12-sided die
+    hat = (KITS.parent / "slides" / "session-4" / "19-the-hat.md").read_text(encoding="utf-8")
+    for n, card in enumerate(cards, 1):
+        title = card.splitlines()[0]
+        assert title.startswith(f"{n}. ") and title in hat, title
+        assert [h for h in THEME_HEADINGS if h in card] == THEME_HEADINGS, title
+    assert 'data-widget="dice" data-sides="12"' in (KITS.parent / "slides" / "session-4" / "20-the-draw.md").read_text(encoding="utf-8")
+
+
+def test_render_checks_its_inputs_without_the_internet(tmp_path):
+    tool = KITS / "render" / "tools" / "render.py"
+    assert run(tmp_path, str(tool), "--help").returncode == 0  # gradio_client is imported only after the checks
+    missing = run(tmp_path, str(tool), "--image", "nope.png", "--prompt", "x")
+    assert missing.returncode == 2 and "no .png or .jpg picture at nope.png" in missing.stderr
+    (tmp_path / "a.png").write_bytes(b"")
+    steps = run(tmp_path, str(tool), "--image", "a.png", "--prompt", "x", "--steps", "80")
+    assert steps.returncode == 2 and "steps must be between 10 and 40" in steps.stderr
+    assert not (tmp_path / "runs").exists()  # a refusal leaves nothing behind
+    contract = (KITS / "render" / "tools" / "render.md").read_text(encoding="utf-8")
+    assert "black-forest-labs/FLUX.1-Kontext-Dev" in contract and 'SPACE = "black-forest-labs/FLUX.1-Kontext-Dev"' in tool.read_text(encoding="utf-8")
+
+
+def test_the_regs_corpus_says_where_every_file_came_from():
+    regs = KITS / "regs" / "regs"
+    sources = (regs / "SOURCES.md").read_text(encoding="utf-8")
+    for doc in regs.rglob("*.md"):
+        if doc.name != "SOURCES.md":
+            assert f"`{doc.relative_to(regs).as_posix()}`" in sources, doc.name
+            assert "https://" in doc.read_text(encoding="utf-8"), doc.name  # each extract links its source
+    assert "Not verified" in sources
+
+
+def test_the_system_kit_brings_only_the_system_card():
+    """Students build their own system from scratch: the kit must not do it for them."""
+    files = sorted(p.relative_to(KITS / "system").as_posix() for p in (KITS / "system").rglob("*") if p.is_file())
+    assert files == [".claude/settings.json", ".claude/skills/system-card/SKILL.md"]
+    card = (KITS / "system" / ".claude" / "skills" / "system-card" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Theme cards page" in card and "themes/" not in card

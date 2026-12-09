@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="The same question, asked two ways. From memory: the question goes to the model alone, and the answer is about 120 feet, with no source, so nobody can check where it came from. Open book: the question goes to the model together with three pages taken from the documents, and the answer is 125 feet, 38.1 metres, quoted from ZR 23-432, so anyone can open the page and check">
+  <defs>
+    <marker id="ob-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+  </defs>
+  <line class="thin" x1="600" y1="30" x2="600" y2="420"/>
+
+  <!-- the question, both sides -->
+  <path class="paper" d="M20 40 H560 V100 H110 L95 118 L80 100 H20 Z"/>
+  <text class="body" x="40" y="78" style="font-style:italic">“What height may we build on the plot?”</text>
+  <path class="paper" d="M640 40 H1180 V100 H730 L715 118 L700 100 H640 Z"/>
+  <text class="body" x="660" y="78" style="font-style:italic">“What height may we build on the plot?”</text>
+
+  <!-- 1 · from memory -->
+  <g data-step="1">
+    <text class="label" x="20" y="160">from memory</text>
+    <rect class="box-blue" x="20" y="180" width="200" height="80"/>
+    <text x="120" y="226" text-anchor="middle">the model</text>
+    <line class="ink" x1="222" y1="220" x2="276" y2="220" marker-end="url(#ob-ink)"/>
+    <rect class="hair dash" x="280" y="180" width="280" height="80"/>
+    <text class="body" x="296" y="214" style="font-style:italic">“About 120 feet,</text>
+    <text class="body" x="296" y="242" style="font-style:italic">I think.”</text>
+    <text class="small" x="20" y="300">From training: which city? which year? Nobody can check.</text>
+  </g>
+
+  <!-- 2 · open book -->
+  <g data-step="2">
+    <text class="label" x="640" y="160" style="fill:var(--blue)">open book</text>
+    <rect class="paper" x="640" y="180" width="76" height="96"/>
+    <rect class="paper" x="652" y="192" width="76" height="96"/>
+    <rect class="paper" x="664" y="204" width="76" height="96"/>
+    <text class="small" x="672" y="232">23-432</text>
+    <text class="small" x="672" y="254">R8A |</text>
+    <text class="small" x="672" y="274">… 125</text>
+    <text class="small" x="640" y="326">pages from regs/</text>
+    <line class="ink" x1="744" y1="240" x2="776" y2="240" marker-end="url(#ob-ink)"/>
+    <rect class="box-blue" x="780" y="200" width="150" height="80"/>
+    <text x="855" y="246" text-anchor="middle">the model</text>
+    <line class="ink" x1="932" y1="240" x2="958" y2="240" marker-end="url(#ob-ink)"/>
+    <rect class="box-blue" x="962" y="188" width="218" height="104"/>
+    <text x="978" y="222" style="font-weight:600">125 ft (38.1 m)</text>
+    <text class="small" x="978" y="250">quoted from</text>
+    <text class="small" x="978" y="274">ZR 23-432</text>
+    <text class="small" x="640" y="364">From a page in your folder: anyone can open it and check.</text>
+  </g>
+</svg>

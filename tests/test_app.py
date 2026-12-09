@@ -129,7 +129,7 @@ def test_slide_header_and_notes_are_split_out():
 
 
 def test_every_slide_declares_a_known_layout_and_place():
-    assert {"session-1", "session-2", "session-3"} <= set(main.decks())
+    assert {"session-1", "session-2", "session-3", "session-4"} <= set(main.decks())
     for deck in main.decks():
         for s in main.deck_slides(deck):
             assert s["text"].lstrip().startswith("<!-- layout:"), (deck, s["file"])
@@ -261,3 +261,24 @@ def test_clients_widget_data_matches_the_cards_and_the_tools():
         out = subprocess.run([sys.executable, str(main.ROOT / "kits" / "workflow" / "tools" / "appraisal.py"),
                               "--gfa", str(r["gfa_m2"])], capture_output=True, text=True, check=True).stdout
         assert float(re.search(r"Profit on cost: (-?[\d.]+)", out)[1]) == r["profit_on_cost"], r["image"]
+
+
+def test_retrieve_puts_the_height_table_on_the_desk_and_leaves_the_historic_district_off(client):
+    r = client.get("/api/retrieve", params={"q": "What height may we build on the plot?"}).json()
+    assert r["words"] == ["height", "build", "plot"]
+    assert len(r["desk"]) == 3 and any("R8A | 60 | 95 | 125" in p["text"] for p in r["desk"])
+    assert "regs/landmarks/dumbo-historic-district.md" in r["left_out"]  # the miss on slide 10
+    assert r["passages"] == sorted(r["passages"], key=lambda p: -p["score"])
+
+
+def test_retrieve_finds_the_historic_district_when_asked_and_refuses_empty_questions(client):
+    r = client.get("/api/retrieve", params={"q": "Is the plot in a historic district?"}).json()
+    assert r["desk"][0]["file"] == "regs/landmarks/dumbo-historic-district.md"
+    assert all(p["file"] != "regs/SOURCES.md" for p in r["passages"])  # about the files, not a rule
+    assert client.get("/api/retrieve", params={"q": "what is the"}).status_code == 400
+    assert client.get("/api/retrieve", params={"q": "height " * 60}).status_code == 400
+
+
+def test_the_themes_page_opens(client):
+    html = client.get("/p/themes").text
+    assert "12. Warehouse reuse" in html and "Salvage frame" in html
