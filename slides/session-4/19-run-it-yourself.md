@@ -3,7 +3,7 @@
 
 # Run it yourself
 
-1. **Find** a picture in today's folder: a snapshot, or any PNG.
+1. **Make** a picture: a tower from the river in Rhino, or any PNG.
 2. **Ask** Claude to render it: a prompt, and *keep every building's shape*.
 3. **Open** the render and its receipt in `runs/`.
 4. **Again** with another seed, and compare.
@@ -15,8 +15,9 @@
 Nothing new: you run the `render` tool on one of your own pictures, then once more with another seed, and compare the two with the massing.
 
 #### Steps
-1. **Find** a picture to render, in the folder you set up on slide 4 (it has `tools/render.py` and its contract, `tools/render.md`): a snapshot from Session 3 (`projects/<project>/images/`), a screenshot of a Rhino viewport, or any PNG or JPG.
-2. **Ask** Claude: *"Render projects/my-project/images/A-aerial.png with tools/render.py: a photograph at dusk, brick and glass facades. Keep every building's shape and height exactly."* Use your own file's name. *The first run takes about a minute longer: `uv` downloads the one library the tool needs.*
+1. **Make** a picture to render, in the folder you set up on slide 4 (it has `tools/render.py` and its contract, `tools/render.md`). With Rhino and `site/dumbo.3dm` open, ask: *"Put a tower on the DUMBO plot in Rhino: 16 floors of 17 × 24 m on a 2-floor podium. Save it from the river."* The picture goes to `images/`. Any tower you like will do.
+    - Without Rhino: use any PNG or JPG of a massing, a sketch or a model photo, copied into the folder.
+2. **Ask** Claude: *"Render it with tools/render.py: a photograph at dusk, brick and glass facades. Keep every building's shape and height exactly."* For a picture you copied in, name the file instead of "it". *The first run takes about a minute longer: `uv` downloads the one library the tool needs.*
     - If it says the Space is busy or queued: wait a minute and ask again. It's shared by everyone using it.
     - If it says you've used today's free quota: sign in (below), or try again tomorrow.
     - If it says the Space has changed or can't be found: tell Claude; the contract says how to give another Space with `--space`.

@@ -5,7 +5,7 @@
 
 1. **Knowledge in.** Rules looked up in documents, with a source for every number.
 2. **Pictures out.** Renders from an image model, with nothing measured.
-3. **Both.** One workflow that does both, and what each does to trust.
+3. **Both.** One design run that does both, and what each does to trust.
 4. **Your own system.** A problem from the hat, built from an empty folder, run by another pair, then explained.
 
 <!-- notes -->

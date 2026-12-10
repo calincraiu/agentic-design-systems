@@ -40,8 +40,8 @@ Then start Rhino again. To undo it, delete that settings file.
 ## Students: before Session 4 (send a week ahead)
 
 - [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`.
-- [ ] Bring your **Session 3 folder** (the one with your DUMBO workflow): you add today's kits to it at the start.
-- [ ] Rhino isn't needed: most of the session's problems are solved with Python tools. Bring it if you'd like to use it: with it you can add today's two steps to your own Session 3 workflow (without it, the Python tower does the same), and the build's take-away includes the Grasshopper runner.
+- [ ] Nothing from earlier sessions is needed: you start in a new empty folder and take today's kits into it.
+- [ ] Rhino isn't needed: most of the session's problems are solved with Python tools. Bring it if you'd like to use it: with it you can design on the real DUMBO plot and render your own tower (without it, the Python tower does the rest), and the build's take-away includes the Grasshopper runner.
 - [ ] Optional, for pictures: make a free account on huggingface.co, then in a terminal run `uvx --from huggingface_hub hf auth login` once, and sign in when it opens your browser (or paste a "Read" token from Settings › Access Tokens). Without an account you still get a few renders a day.
 
 ## Instructor: make the student copy

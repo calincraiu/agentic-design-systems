@@ -590,6 +590,29 @@ def test_render_checks_its_inputs_without_the_internet(tmp_path):
     assert "black-forest-labs/FLUX.1-Kontext-Dev" in contract and 'SPACE = "black-forest-labs/FLUX.1-Kontext-Dev"' in tool.read_text(encoding="utf-8")
 
 
+def test_tower_in_rhino_plugs_in_regs_and_render():
+    """Session 4's Part 3 is one request to tower-in-rhino on the DUMBO plot: limits from regs/, a render on request."""
+    skill = (KITS / "site" / ".claude" / "skills" / "tower-in-rhino" / "SKILL.md").read_text(encoding="utf-8")
+    for needle in ("`regs` skill", "`regs/SOURCES.md`", "`gfa_m2`", "`tools/render.py`", "*Save a picture*",
+                   "`plot = layer:Site::Plot`", "not measured"):
+        assert needle in skill, needle
+
+
+def test_session_4_parts_1_to_3_need_nothing_from_session_3():
+    """Parts 1-3 run in a new folder with slide 4's kits only: no workflow, projects or client page. (Part 4 builds
+    the students' own workflow, so it may.)"""
+    deck = KITS.parent / "slides" / "session-4"
+    part_4 = next(deck.glob("24-*.md"))
+    assert "Part 4" in part_4.read_text(encoding="utf-8")
+    banned = ("dumbo-workflow", "projects/", "client.json", "project.py", "client page", "Session 3 folder")
+    for slide in sorted(deck.glob("*.md")):
+        if slide.name < part_4.name:
+            text = slide.read_text(encoding="utf-8")
+            for word in banned:
+                assert word.lower() not in text.lower(), f"{slide.name} names {word}"
+    assert 'data-kit="tower,gh,site,dumbo,regs,render"' in (deck / "04-todays-folder.md").read_text(encoding="utf-8")
+
+
 def test_the_regs_corpus_says_where_every_file_came_from():
     regs = KITS / "regs" / "regs"
     sources = (regs / "SOURCES.md").read_text(encoding="utf-8")

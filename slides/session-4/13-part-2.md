@@ -8,4 +8,4 @@
 <div data-widget="contact" data-images="dumbo-river,dumbo-river-render" class="map"></div>
 
 <!-- notes -->
-The other direction: instead of bringing knowledge into the workflow, a tool sends your design out to a model on someone else's computer and brings back a picture. Same DUMBO workflow, one new step after the snapshots.
+The other direction: instead of bringing knowledge in, a tool sends your design out to a model on someone else's computer and brings back a picture. The demonstration puts a tower on the DUMBO plot in Rhino, saves a picture of it from the river, and renders that.
