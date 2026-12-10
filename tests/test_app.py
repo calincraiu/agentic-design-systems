@@ -282,3 +282,13 @@ def test_retrieve_finds_the_historic_district_when_asked_and_refuses_empty_quest
 def test_the_themes_page_opens(client):
     html = client.get("/p/themes").text
     assert "12. Warehouse reuse" in html and "Salvage frame" in html
+
+
+def test_session_4_pictures_and_figures_exist():
+    root = main.ROOT
+    for seed in (1, 2, 3):
+        assert (root / "app" / "static" / "img" / f"dumbo-render-seed-{seed}.png").is_file()
+    for name in ("render-pipeline", "noise-to-picture"):
+        svg = (root / "slides" / "figures" / f"{name}.svg").read_text(encoding="utf-8")
+        for href in re.findall(r'href="/static/img/([^"]+)"', svg):  # thumbnails inside the figure
+            assert (root / "app" / "static" / "img" / href).is_file(), href

@@ -565,12 +565,12 @@ def test_every_theme_card_has_the_same_parts_and_the_hat_lists_them_all():
     page = (KITS.parent / "slides" / "themes.md").read_text(encoding="utf-8")
     cards = re.split(r"^## ", page, flags=re.MULTILINE)[1:]
     assert len(cards) == 12  # the draw rolls a 12-sided die
-    hat = (KITS.parent / "slides" / "session-4" / "19-the-hat.md").read_text(encoding="utf-8")
+    hat = (KITS.parent / "slides" / "session-4" / "22-the-hat.md").read_text(encoding="utf-8")
     for n, card in enumerate(cards, 1):
         title = card.splitlines()[0]
         assert title.startswith(f"{n}. ") and title in hat, title
         assert [h for h in THEME_HEADINGS if h in card] == THEME_HEADINGS, title
-    assert 'data-widget="dice" data-sides="12"' in (KITS.parent / "slides" / "session-4" / "20-the-draw.md").read_text(encoding="utf-8")
+    assert 'data-widget="dice" data-sides="12"' in (KITS.parent / "slides" / "session-4" / "23-the-draw.md").read_text(encoding="utf-8")
 
 
 def test_render_checks_its_inputs_without_the_internet(tmp_path):
