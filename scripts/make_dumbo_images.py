@@ -7,7 +7,7 @@ Runs inside Rhino (8 or 9), not with uv. Through the Rhino MCP server's run_pyth
 
 `main` loads kits/dumbo/site/dumbo.3dm into the document it is given (metres, layers, named views), so it
 works in a new, empty document: opening a file through the MCP closes the MCP's own document. Each tower
-is built with kits/gh's runner (no receipts are written into the repo) and photographed with the workflow
+is built with kits/gh's runner (no receipts are written into the repo) and photographed with the gh
 kit's snapshot.py into app/static/img/<name>.png. The towers are the ones Session 3's slides name; each was
 checked against its client's limits with the measures (numbers in instructor/session-3.md).
 
@@ -65,7 +65,7 @@ def load_site(doc):
 
 def main(doc, only=None):
     runner = runpy.run_path(str(KITS / "gh" / "tools" / "grasshopper" / "runner.py"))
-    snapshot = runpy.run_path(str(KITS / "workflow" / "tools" / "grasshopper" / "snapshot.py"))
+    snapshot = runpy.run_path(str(KITS / "gh" / "tools" / "grasshopper" / "snapshot.py"))
     load_site(doc)
     for name, (view, inputs) in PICTURES.items():
         if only and name not in only:
@@ -126,7 +126,7 @@ def _profit_on_cost(gfa):
 
 def series(doc, floors=None, podiums=None):
     runner = runpy.run_path(str(KITS / "gh" / "tools" / "grasshopper" / "runner.py"))
-    snapshot = runpy.run_path(str(KITS / "workflow" / "tools" / "grasshopper" / "snapshot.py"))
+    snapshot = runpy.run_path(str(KITS / "gh" / "tools" / "grasshopper" / "snapshot.py"))
     load_site(doc)
     measures = KITS / "measures" / "tools"
     rows = []

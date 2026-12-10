@@ -502,7 +502,7 @@ def test_no_kit_holds_a_workflow_students_make_themselves():
 
 # Pictures and the site's plan ---------------------------------------------------
 
-SNAPSHOT = KITS / "workflow" / "tools" / "grasshopper" / "snapshot.py"
+SNAPSHOT = KITS / "gh" / "tools" / "grasshopper" / "snapshot.py"
 
 
 def test_a_snapshot_shows_only_its_option():
@@ -573,8 +573,8 @@ def test_every_theme_card_has_the_parts_the_draw_widget_reads():
         client, words = section("The client"), section("In their words")
         assert client and words.startswith("> ") and re.search(r"[.?!](\s|$)", words), title  # a client line, a quoted sentence
     deck = KITS.parent / "slides" / "session-4"
-    assert '<div data-widget="draw">' in (deck / "23-the-draw.md").read_text(encoding="utf-8")
-    assert '<div data-widget="draw" data-view="overview">' in (deck / "27-crit.md").read_text(encoding="utf-8")
+    assert '<div data-widget="draw">' in (deck / "25-the-draw.md").read_text(encoding="utf-8")
+    assert '<div data-widget="draw" data-view="overview">' in (deck / "29-crit.md").read_text(encoding="utf-8")
 
 
 def test_render_checks_its_inputs_without_the_internet(tmp_path):
