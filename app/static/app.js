@@ -603,8 +603,147 @@ function retrieveWidget(root) {
 }
 
 // ---------------------------------------------------------------- wiring
+// ---------------------------------------------------------------- the draw (Session 4)
+// The cards come from slides/themes.md, the one place they're written. The record (who took which card) lives only in
+// this browser's localStorage, so it survives changing slides, refreshing and restarting the app, and students' names
+// never leave the instructor's computer. data-view="overview": the record as a table, to copy or clear.
+const DRAW_KEY = "ads-draw-session-4";
+const loadDraw = () => {
+  try { const s = JSON.parse(localStorage.getItem(DRAW_KEY)); return { pairs: s?.pairs || [], pending: s?.pending || null }; }
+  catch (e) { return { pairs: [], pending: null }; }
+};
+const saveDraw = s => { try { localStorage.setItem(DRAW_KEY, JSON.stringify(s)); } catch (e) { /* storage blocked */ } };
+
+// "## 3. Roof split" … "### The client" … "### In their words" > quote: number, title, client and the quote's first sentence.
+function themeCards(text) {
+  return text.split(/^## /m).slice(1).map(block => {
+    const m = block.match(/^(\d+)\.\s+(.+)/);
+    if (!m) return null;
+    const section = name => (block.split(new RegExp(`^### ${name}[ \\t]*$`, "m"))[1] || "").split(/^### /m)[0].trim();
+    const quote = section("In their words").replace(/^>\s?/gm, "").replace(/\s+/g, " ").trim();
+    return { n: +m[1], title: m[2].trim(), client: section("The client"), line: (quote.match(/^.*?[.?!](?=\s|$)/) || [quote])[0] };
+  }).filter(Boolean);
+}
+
+async function drawWidget(root) {
+  const cards = themeCards((await getJSON("/api/file?path=slides/themes.md")).text);
+  if (root.dataset.view === "overview") return drawOverview(root, cards);
+  const names = el("input", { type: "text", placeholder: "the pair's names", "aria-label": "names of the pair", size: 30 });
+  const rollBtn = el("button", { onclick: roll }, "Roll");
+  const msg = el("p", { class: "muted draw-msg" });
+  const extra = el("div");
+  const grid = el("div", { class: "draw-grid" });
+  const state = loadDraw();
+  if (state.pending) names.value = state.pending.names || "";
+  names.addEventListener("input", () => keepPending());
+
+  function keepPending(rolled) {
+    const s = loadDraw();
+    s.pending = { names: names.value, rolled: rolled ?? s.pending?.rolled ?? [] };
+    saveDraw(s);
+  }
+  function paint() {
+    const s = loadDraw(), taken = new Map(s.pairs.map(p => [p.card, p])), rolled = s.pending?.rolled || [];
+    grid.replaceChildren(...cards.map(c => {
+      const who = taken.get(c.n);
+      const card = el("div", { class: "draw-card" + (who ? " taken" : "") + (rolled.includes(c.n) && !who ? " rolled" : ""),
+        role: "button", tabindex: who ? -1 : 0, "aria-label": `card ${c.n}, ${c.title}` },
+        el("span", { class: "draw-n" }, String(c.n)), el("strong", {}, c.title),
+        el("span", { class: "draw-client" }, c.client), el("span", { class: "draw-line" }, `“${c.line}”`),
+        who ? el("span", { class: "draw-who" }, who.names,
+          el("button", { class: "ghost draw-undo", title: "give the card back", onclick: e => { e.stopPropagation(); undo(c.n); } }, "×")) : null);
+      if (!who) {
+        card.addEventListener("click", () => choose(c));
+        card.addEventListener("keydown", e => { if (e.key === "Enter") choose(c); });
+      }
+      return card;
+    }));
+    const left = cards.length - s.pairs.length;
+    rollBtn.disabled = left === 0;
+    if (!msg.dataset.keep) msg.textContent = left === 0 ? "Every card is taken." :
+      rolled.length ? `Rolled: ${rolled.join(" and ")}. The pair chooses one: click it. (Any free card can be clicked.)` :
+      `${s.pairs.length} pair${s.pairs.length === 1 ? "" : "s"} drawn, ${left} card${left === 1 ? "" : "s"} left. Type the names, then roll.`;
+    delete msg.dataset.keep;
+  }
+  function say(text) { msg.textContent = text; msg.dataset.keep = "1"; }
+  async function roll() {
+    const s = loadDraw(), free = cards.map(c => c.n).filter(n => !s.pairs.some(p => p.card === n));
+    if (free.length <= 2) { keepPending(free); paint(); return; }
+    rollBtn.disabled = true;
+    const picked = [];
+    try {
+      // one call rolls a dozen dice; read them in order and keep the first two free, different cards
+      for (let tries = 0; picked.length < 2 && tries < 5; tries++) {
+        const r = await getJSON(`/api/dice?sides=${cards.length}&count=12`);
+        for (const n of r.rolls) if (free.includes(n) && !picked.includes(n) && picked.length < 2) picked.push(n);
+        extra.replaceChildren(behind(r));
+      }
+      keepPending(picked);
+    } catch (e) { extra.replaceChildren(el("p", { class: "err" }, e.message)); }
+    rollBtn.disabled = false;
+    paint();
+  }
+  function choose(c) {
+    const who = names.value.trim();
+    if (!who) { say("Type the pair's names first."); names.focus(); paint(); return; }
+    const s = loadDraw();
+    if (s.pairs.some(p => p.card === c.n)) return;
+    s.pairs.push({ names: who, card: c.n, title: c.title, client: c.client, time: new Date().toISOString() });
+    s.pending = null;
+    saveDraw(s);
+    names.value = "";
+    extra.replaceChildren();
+    say(`${who}: card ${c.n}, ${c.title}.`);
+    paint();
+  }
+  function undo(n) {
+    const s = loadDraw(), p = s.pairs.find(p => p.card === n);
+    if (!p || !confirm(`Give card ${n} back? (${p.names})`)) return;
+    s.pairs = s.pairs.filter(q => q.card !== n);
+    saveDraw(s);
+    paint();
+  }
+  window.addEventListener("storage", e => { if (e.key === DRAW_KEY) paint(); });  // another tab changed the record
+  root.append(el("h4", {}, "The draw"), el("div", { class: "row draw-top" }, names, rollBtn), msg, grid, extra);
+  paint();
+}
+
+function drawOverview(root, cards) {
+  const table = el("table", { class: "draw-table" });
+  const msg = el("p", { class: "muted" });
+  const out = el("div");
+  const clock = iso => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const asText = pairs => pairs.map(p => `${p.names}: ${p.card}. ${p.title} (${p.client})`).join("\n");
+  function paint() {
+    const pairs = [...loadDraw().pairs].sort((a, b) => a.card - b.card);
+    msg.textContent = pairs.length ? `${pairs.length} pair${pairs.length === 1 ? "" : "s"}, ${cards.length - pairs.length} cards left.`
+      : "Nobody has drawn yet. The record fills in on the draw slide, in this browser.";
+    table.replaceChildren(...(pairs.length ? [
+      el("thead", {}, el("tr", {}, ...["Pair", "Card", "Client", "Drawn"].map(h => el("th", {}, h)))),
+      el("tbody", {}, ...pairs.map(p => el("tr", {}, el("td", {}, p.names), el("td", {}, `${p.card}. ${p.title}`),
+        el("td", {}, p.client), el("td", {}, clock(p.time)))))] : []));
+  }
+  async function copy() {
+    const text = asText([...loadDraw().pairs].sort((a, b) => a.card - b.card));
+    try { await navigator.clipboard.writeText(text); out.replaceChildren(el("p", { class: "muted" }, "Copied.")); }
+    catch (e) { out.replaceChildren(el("textarea", { rows: 6, readonly: "" }, text)); }  // no clipboard: select it by hand
+  }
+  function clear() {
+    if (!confirm("Clear the whole draw record? It can't be undone.")) return;
+    try { localStorage.removeItem(DRAW_KEY); } catch (e) { /* nothing stored */ }
+    out.replaceChildren();
+    paint();
+  }
+  window.addEventListener("storage", e => { if (e.key === DRAW_KEY) paint(); });
+  root.append(el("h4", {}, "Who drew what"), msg, table,
+    el("div", { class: "row" }, el("button", { class: "ghost", onclick: copy }, "Copy as text"),
+      el("button", { class: "ghost", onclick: clear }, "Clear all")), out);
+  paint();
+}
+
 const WIDGETS = { add: addWidget, dice, "llm-vs-tool": llmVsTool, tries, tower: towerWidget, file: fileWidget, skill: skillWidget,
-  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact, clients: clientsWidget, retrieve: retrieveWidget };
+  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact, clients: clientsWidget, retrieve: retrieveWidget,
+  draw: drawWidget };
 const UNBOXED = new Set(["figure", "contact"]);
 const loading = [...document.querySelectorAll("[data-widget]")].map(root => {
   const make = WIDGETS[root.dataset.widget];
