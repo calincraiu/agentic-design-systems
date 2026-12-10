@@ -32,7 +32,7 @@ Receipt: runs/2026-12-06_181756_render_test.json
 ## It refuses when
 - There is no `.png` or `.jpg` at `--image`, or the prompt is empty.
 - The seed or steps are out of range.
-- The Space doesn't answer (asleep, busy, changed), or today's free GPU time is used up. Without signing in you get a few renders a day; with a free Hugging Face account (`uvx hf auth login`, once) about five GPU minutes a day, roughly ten renders. The tool never asks for, or stores, a key: the login stays on your computer.
+- The Space doesn't answer (asleep, busy, changed), or today's free GPU time is used up. Without signing in you get a few renders a day; with a free Hugging Face account (`uvx --from huggingface_hub hf auth login`, once) about five GPU minutes a day, roughly ten renders. The tool never asks for, or stores, a key: the login stays on your computer.
 
 ## Test cases
 

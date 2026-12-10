@@ -39,7 +39,7 @@ Then start Rhino again. To undo it, delete that settings file.
 
 - [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`.
 - [ ] Rhino isn't needed: most of the session's problems are solved with Python tools. Bring it if you'd like to use it (the build's take-away includes the Grasshopper runner).
-- [ ] Optional, for pictures: make a free account on huggingface.co, then in a terminal run `uvx hf auth login` once and paste a token from your account settings (Access Tokens, "Read"). Without it you still get a few renders a day.
+- [ ] Optional, for pictures: make a free account on huggingface.co, then in a terminal run `uvx --from huggingface_hub hf auth login` once, and sign in when it opens your browser (or paste a "Read" token from Settings › Access Tokens). Without an account you still get a few renders a day.
 
 ## Instructor: make the student copy
 

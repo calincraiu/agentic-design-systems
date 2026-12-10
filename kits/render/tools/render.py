@@ -55,7 +55,7 @@ try:
 except Exception as e:  # the Space is asleep, busy, changed, or your free GPU time ran out
     text = str(e)
     if "quota" in text.lower():
-        sys.exit("Refused: today's free GPU time on Hugging Face is used up. Sign in (uvx hf auth login) "
+        sys.exit("Refused: today's free GPU time on Hugging Face is used up. Sign in (uvx --from huggingface_hub hf auth login) "
                  "for more, or try again tomorrow.\n" + text)
     sys.exit(f"Refused: {args.space} didn't answer ({type(e).__name__}). It may be asleep, busy or changed. "
              f"Try again in a minute, or another Space with --space.\n{text}")
