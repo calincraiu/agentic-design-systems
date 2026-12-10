@@ -10,6 +10,7 @@ Start it with:  uv run course
 import argparse
 import io
 import json
+import math
 import os
 import re
 import socket
@@ -351,6 +352,57 @@ def dice(sides: int = 6, count: int = 1):
     match = re.search(r"^Rolls:(.*)$", result["stdout"], re.MULTILINE)
     result["rolls"] = [int(n) for n in match[1].split()] if match else []
     return result
+
+
+# Retrieval, for the retrieve widget (Session 4): the regs kit's documents, cut into passages and scored
+# against a question by shared words. Deliberately the simplest search there is, so the room can see why a
+# passage made it onto the desk: no stemming ("build" doesn't find "building"), and no meaning.
+REGS = KITS / "regs" / "regs"
+STOP = set("a an and are as at be by can do does for from how i if in is it its may of on or our so that the their "
+           "there these this to under we what when where which who will with would you your".split())
+
+
+def words(text):
+    found = re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", text.lower())
+    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in found if w not in STOP]
+
+
+def passages():
+    """Every block of text between blank lines in regs/ (SOURCES.md is about the files, so it's left out),
+    labelled with its file and the heading above it. A table stays whole, so its header row travels with it."""
+    found = []
+    for path in sorted(REGS.rglob("*.md")):
+        if path.name == "SOURCES.md":
+            continue
+        heading = ""
+        for block in re.split(r"\n\s*\n", path.read_text(encoding="utf-8")):
+            block = block.strip()
+            if block.startswith("#"):
+                heading = block.splitlines()[0].lstrip("# ").strip()
+                block = "\n".join(block.splitlines()[1:]).strip()
+            if not block or re.fullmatch(r"<https?://[^>]+>", block):
+                continue
+            found.append({"file": path.relative_to(REGS.parent).as_posix(), "heading": heading, "text": block})
+    return found
+
+
+@app.get("/api/retrieve")
+def retrieve(q: str = "", k: int = 3):
+    asked = list(dict.fromkeys(words(q)))
+    if not asked or len(q) > 300:
+        raise HTTPException(400, "Ask a question of up to 300 characters, with at least one word that isn't 'the', 'what' and so on")
+    found = passages()
+    counts = [words(p["heading"] + " " + p["text"]) for p in found]
+    # A word that's in few passages counts for more; a word said often in one passage counts a little more.
+    rare = {w: math.log(1 + len(found) / (1 + sum(w in c for c in counts))) for w in asked}
+    for p, c in zip(found, counts):
+        p["matched"] = [w for w in asked if w in c]
+        p["score"] = round(sum(rare[w] * (1 + math.log(c.count(w))) for w in p["matched"]), 2)
+    ranked = sorted(found, key=lambda p: -p["score"])
+    desk = [p for p in ranked[:max(1, min(k, 10))] if p["score"] > 0]
+    files = sorted({p["file"] for p in found})
+    return {"question": q, "words": asked, "passages": ranked, "desk": desk,
+            "left_out": [f for f in files if f not in {p["file"] for p in desk}]}
 
 
 @app.get("/api/tower/spec")

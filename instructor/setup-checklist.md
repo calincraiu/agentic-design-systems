@@ -14,7 +14,8 @@ Don't make your own folder yet: we do that together. Session 1 doesn't need Rhin
 - [ ] **Rhino 8 or 9** opens and Grasshopper starts (type `Grasshopper` in Rhino).
 - [ ] **RhinoAI's MCP server** is connected to the Claude desktop app's Code tab. It comes with Rhino 9; on Rhino 8 it has to be installed. To check, open Rhino and ask Claude in the Code tab "Use list_slots to find my Rhino, then tell me what's open in it.": the reply should show a Rhino tool call, not a guess.
 - [ ] **Ladybug Tools** is installed (its own installer). **On Rhino 9** there's one more step, because the installer only sets up Rhino 6 to 8 (see below).
-- [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`. Its Rhino step checks Rhino, Grasshopper and Ladybug. Bring any error message to the session.
+- [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`.
+- [ ] Bring your **Session 3 folder** (the one with your DUMBO workflow): you add today's kits to it at the start. Its Rhino step checks Rhino, Grasshopper and Ladybug. Bring any error message to the session.
 
 ### Ladybug on Rhino 9
 
@@ -31,9 +32,17 @@ Then start Rhino again. To undo it, delete that settings file.
 ## Students: before Session 3 (send a week ahead)
 
 - [ ] Everything from Session 2 still works: Rhino 8 or 9, the Rhino MCP in the Code tab, Ladybug.
-- [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`. It checks the new tools too.
+- [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`.
+- [ ] Bring your **Session 3 folder** (the one with your DUMBO workflow): you add today's kits to it at the start. It checks the new tools too.
 - [ ] Ask Claude, in the Code tab: "Do you have a pdf skill?" Note the answer. Nothing to install: the course works either way.
 - [ ] Bring your own folder from Session 2 if you have it. If you don't (or it's incomplete), that's fine: a new empty folder works, and the first task brings every tool and skill you need.
+
+## Students: before Session 4 (send a week ahead)
+
+- [ ] Unzip the **new course folder** in place of the old one, open it in the Code tab and run `/setup-course`.
+- [ ] Bring your **Session 3 folder** (the one with your DUMBO workflow): you add today's kits to it at the start.
+- [ ] Rhino isn't needed: most of the session's problems are solved with Python tools. Bring it if you'd like to use it: with it you can add today's two steps to your own Session 3 workflow (without it, the Python tower does the same), and the build's take-away includes the Grasshopper runner.
+- [ ] Optional, for pictures: make a free account on huggingface.co, then in a terminal run `uvx --from huggingface_hub hf auth login` once, and sign in when it opens your browser (or paste a "Read" token from Settings › Access Tokens). Without an account you still get a few renders a day.
 
 ## Instructor: make the student copy
 
@@ -101,5 +110,15 @@ On **Windows and a Mac**, Rhino 8 and 9 (built and checked on Rhino 9 on Windows
 - [ ] The studio in the **desktop app**, on Windows and a Mac: the server keeps running while the session loops on `wait.py`; the loop doesn't end its turn by itself over 30 minutes of waiting; "allow for this session" on `run_python` holds for the whole studio. Does the app's own browser pane open `127.0.0.1:8790`, or only the system browser?
 - [ ] Two clients built in one folder (say the developer and the planner): requests from both are run by the right workflow, one after the other, and the page shows the second as queued.
 - [ ] The `pdf` skill: available in the desktop Code tab on a course account? If so, a run with a PDF in the pack.
+
+### Session 4 (what plugs in, your own system)
+
+- [ ] `uv run tools/render.py` with a snapshot: signed in and not; the receipt has the Space, prompt and seed; a plain message when the Space is busy or the quota is used up. If `black-forest-labs/FLUX.1-Kontext-Dev` has changed its API (`/infer` with `input_image, prompt, seed, randomize_seed, guidance_scale, steps`), pick another image-editing Space and update `render.py`'s default and its contract.
+- [ ] The `regs` kit in a copy of the reference DUMBO workflow folder: the brief's limits cite ZR 23-22 and 23-432; a narrow "what height?" answers 125 ft and lists what it didn't search. Re-read the extracts against zr.planning.nyc.gov, and check `regs/SOURCES.md`'s "not verified" line.
+- [ ] Slide 4's take-away (`tower`, `gh`, `site`, `dumbo`, `regs`, `render`) in a **copy of a Session 3 folder** (only `regs/`, the `regs` skill, `render.py` and `tower.py` are added; an older `grasshopper` or `tower-designer` skill moves to `old/`) and in an **empty folder**. Then slide 23: route A (the workflow with both steps, in Rhino, `snapshot.py` "From the river" rendered) and route B (a `tower.py` tower whose brief cites ZR 23-432 and 23-22, its `image.png` rendered).
+- [ ] Slide 8's search widget: the four preset questions give the results in `session-4.md` "What to expect", in the course app on a student's computer too.
+- [ ] Slide 25's draw rolls two free cards, and the **Theme cards** page (`/p/themes`, linked from the index) shows all twelve cards.
+- [ ] Slide 26's take-away (`gh`, `system`) in an **empty folder**: one card built from scratch with Claude, following the slide's steps, to a finished run in about an hour. Then `/system-card` on it.
+- [ ] Open-Meteo, PVGIS and Overpass answer from the room's network (Overpass is often busy).
 
 On your own machine, before releasing: `uv sync`, then `uv run pytest`. Rebuild the `.gh` files and the site after changing `scripts/make_gh.py`: in Rhino, through the MCP, `runpy.run_path(r"<repo>/scripts/make_gh.py")["main"]()`.

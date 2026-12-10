@@ -32,6 +32,19 @@ runner["run"](r"<this folder>/tools/<name>/<name>.gh", {"<input>": <value>}, __r
 - Inputs you leave out keep the value saved in the definition. The output says which.
 - To see what a tool takes without running it, use `runner["describe"](r"<path to .gh>")` instead of `run`.
 
+## Save a picture
+
+To look at a result, `get_viewport_image` is enough. When a picture must be saved as a file (for a report, or for `tools/render.py`), send this instead, with the same `slot`:
+
+```python
+import runpy
+snapshot = runpy.run_path(r"<this folder>/tools/grasshopper/snapshot.py")
+snapshot["save"](r"<this folder>/images/<label>-<view>.png", __rhino_doc__, view="From the river", run="<the run's label>")
+```
+
+- `view` is a named view saved in the site file (`dumbo.3dm` has "Aerial", "From the river" and "From the park"), or "Plan", looking straight down on the plot.
+- `run` is the label the tower was run with: only that run shows in the picture, and everything is put back afterwards.
+
 ## Workflow
 
 1. Read the tool's contract (`tools/<name>/<name>.md`). If there is none, run `describe` and say that the tool has no contract.
@@ -43,6 +56,6 @@ runner["run"](r"<this folder>/tools/<name>/<name>.gh", {"<input>": <value>}, __r
 - Never compute a tool's answer yourself, not even to check it. If you doubt a result, say why and suggest a test case.
 - If the runner **refuses**, report the reason. Don't change the value to make it fit: ask the student.
 - Never edit a `.gh` file, and never use other Rhino MCP tools to change a definition or its canvas. Changing a tool is the student's job, in Grasshopper.
-- Send the script exactly as above: one tool run per script, nothing else in it.
+- Send the scripts exactly as above: one tool run or one picture per script, nothing else in it.
 - Never let a Rhino call start a new Rhino: find the open one first (*Which Rhino*).
 - If Rhino doesn't answer, say so: Rhino must be running with its MCP server.

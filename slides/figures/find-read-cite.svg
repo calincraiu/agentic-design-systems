@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-label="Find, read, cite. A question, what height may we build on the DUMBO plot, goes to a folder of documents, regs. Step one, find: the files that match the question's words, three zoning extracts. Step two, read: the row of the height table for R8A, 60, 95, 125. Step three, cite: the answer, 125 feet or 38.1 metres, from ZR 23-432, with the file it came from. Step four, the miss: a fifth file, the DUMBO Historic District, was never asked about. Every new building there needs the Landmarks Preservation Commission's approval, and the answer about height doesn't say so">
+  <defs>
+    <marker id="frc-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-ink"/></marker>
+  </defs>
+
+  <!-- the question and the folder, always shown -->
+  <path class="paper" d="M20 40 H370 V120 H210 L195 140 L180 120 H20 Z"/>
+  <text class="body" x="195" y="76" text-anchor="middle" style="font-style:italic">“What height may we</text>
+  <text class="body" x="195" y="102" text-anchor="middle" style="font-style:italic">build on the plot?”</text>
+
+  <text class="label" x="20" y="190">regs/</text>
+  <rect class="hair" x="20" y="205" width="350" height="40"/><text class="small" x="34" y="231">34-112 residential equivalent</text>
+  <rect class="hair" x="20" y="250" width="350" height="40"/><text class="small" x="34" y="276">23-22 floor area</text>
+  <rect class="hair" x="20" y="295" width="350" height="40"/><text class="small" x="34" y="321">23-432 height and setback</text>
+  <rect class="hair" x="20" y="340" width="350" height="40"/><text class="small" x="34" y="366">35-632 commercial districts</text>
+  <rect class="hair" x="20" y="385" width="350" height="40"/><text class="small" x="34" y="411">landmarks/dumbo-historic-district</text>
+
+  <!-- 1 · find -->
+  <g data-step="1">
+    <rect class="box-blue" x="20" y="205" width="350" height="40" style="fill:none"/>
+    <rect class="box-blue" x="20" y="295" width="350" height="40" style="fill:none"/>
+    <rect class="box-blue" x="20" y="340" width="350" height="40" style="fill:none"/>
+    <text class="label" x="430" y="190" style="fill:var(--blue)">1 · find</text>
+    <text class="small" x="430" y="216">the files that match</text>
+    <text class="small" x="430" y="238">“C6-2A”, “height”</text>
+    <line class="ink" x1="375" y1="315" x2="422" y2="315" marker-end="url(#frc-ink)"/>
+  </g>
+
+  <!-- 2 · read -->
+  <g data-step="2">
+    <text class="label" x="430" y="290" style="fill:var(--blue)">2 · read</text>
+    <rect class="paper" x="430" y="300" width="385" height="56"/>
+    <text x="442" y="334" style="font-size:18px">“R8A | 60 | 95 | 125 | 105 | 145”</text>
+    <line class="ink" x1="817" y1="328" x2="846" y2="328" marker-end="url(#frc-ink)"/>
+  </g>
+
+  <!-- 3 · cite -->
+  <g data-step="3">
+    <text class="label" x="852" y="290" style="fill:var(--blue)">3 · cite</text>
+    <rect class="box-blue" x="852" y="300" width="328" height="90"/>
+    <text x="868" y="332" style="font-weight:600">125 ft (38.1 m)</text>
+    <text class="small" x="868" y="358">ZR 23-432, standard residences</text>
+    <text class="small" x="868" y="380">regs/nyc-zoning/23-432-…md</text>
+  </g>
+
+  <!-- 4 · the miss -->
+  <g data-step="4">
+    <rect x="16" y="381" width="358" height="48" style="fill:none;stroke:var(--accent);stroke-width:3"/>
+    <text class="label" x="430" y="412" style="fill:var(--accent)">never asked about:</text>
+    <text class="small" x="430" y="440" style="fill:var(--accent)">a historic district. New building needs the Landmarks Commission's approval.</text>
+  </g>
+</svg>

@@ -50,6 +50,7 @@ It prints the metrics and limit checks, and the path to an image. Open the image
 - Never present an assumption as the student's wish.
 - Plain language. You are talking to architects, not programmers.
 - Don't edit anything in `tools/` while designing. A design run never changes the tool.
+- If the folder has `regs/`, look up any limit that might come from regulation (height, floor area) with the `regs` skill, and never give a code value from memory. The tool's plot is a rectangle, not the real lot: say so. Rules the tool can't check (setbacks, a historic district) go in the report as "not checked".
 
 ## The brief
 
@@ -68,9 +69,10 @@ What the student said, quoted.
 What we decided ourselves. The student could disagree.
 
 ## Limits
-The plot, and hard limits the tool can check, each marked "you" (the student said so) or "assumed":
+The plot, and hard limits the tool can check, each marked "you" (the student said so), "assumed", or "regs" with its file and section:
 - Plot: 30x30 (you)
 - `height_m>60` (assumed)
+- `height_m<=38.1` (regs: `regs/nyc-zoning/23-432-height-and-setback.md`, ZR 23-432)
 ```
 
 There is never one right reading, and that is the point. Write yours down so it can be questioned. Typical moves:

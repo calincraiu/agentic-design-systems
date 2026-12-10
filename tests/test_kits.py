@@ -502,7 +502,7 @@ def test_no_kit_holds_a_workflow_students_make_themselves():
 
 # Pictures and the site's plan ---------------------------------------------------
 
-SNAPSHOT = KITS / "workflow" / "tools" / "grasshopper" / "snapshot.py"
+SNAPSHOT = KITS / "gh" / "tools" / "grasshopper" / "snapshot.py"
 
 
 def test_a_snapshot_shows_only_its_option():
@@ -552,3 +552,57 @@ def test_the_page_serves_the_site_plan_and_nothing_else_from_site(tmp_path):
     assert s.served_file(site, ["SOURCES.md"]) is None
     assert s.served_file(site, ["..", ".claude", "skills", "dumbo-workflow", "client.json"]) is None
     assert s.served_file(None, ["plan.svg"]) is None
+
+
+# Session 4 ---------------------------------------------------------------------
+
+THEME_HEADINGS = ["### The client", "### In their words", "### What they decide", "### What good might mean",
+                  "### Where numbers could come from", "### Could use"]
+
+
+def test_every_theme_card_has_the_parts_the_draw_widget_reads():
+    import re
+    page = (KITS.parent / "slides" / "themes.md").read_text(encoding="utf-8")
+    cards = re.split(r"^## ", page, flags=re.MULTILINE)[1:]
+    assert len(cards) == 12
+    for n, card in enumerate(cards, 1):
+        title = card.splitlines()[0]
+        assert re.fullmatch(rf"{n}\. \S.*", title), title  # the draw widget reads "N. Title"
+        assert [h for h in THEME_HEADINGS if h in card] == THEME_HEADINGS, title
+        section = lambda h: card.split(f"### {h}\n", 1)[1].split("\n### ", 1)[0].strip()
+        client, words = section("The client"), section("In their words")
+        assert client and words.startswith("> ") and re.search(r"[.?!](\s|$)", words), title  # a client line, a quoted sentence
+    deck = KITS.parent / "slides" / "session-4"
+    assert '<div data-widget="draw">' in (deck / "25-the-draw.md").read_text(encoding="utf-8")
+    assert '<div data-widget="draw" data-view="overview">' in (deck / "29-crit.md").read_text(encoding="utf-8")
+
+
+def test_render_checks_its_inputs_without_the_internet(tmp_path):
+    tool = KITS / "render" / "tools" / "render.py"
+    assert run(tmp_path, str(tool), "--help").returncode == 0  # gradio_client is imported only after the checks
+    missing = run(tmp_path, str(tool), "--image", "nope.png", "--prompt", "x")
+    assert missing.returncode == 2 and "no .png or .jpg picture at nope.png" in missing.stderr
+    (tmp_path / "a.png").write_bytes(b"")
+    steps = run(tmp_path, str(tool), "--image", "a.png", "--prompt", "x", "--steps", "80")
+    assert steps.returncode == 2 and "steps must be between 10 and 40" in steps.stderr
+    assert not (tmp_path / "runs").exists()  # a refusal leaves nothing behind
+    contract = (KITS / "render" / "tools" / "render.md").read_text(encoding="utf-8")
+    assert "black-forest-labs/FLUX.1-Kontext-Dev" in contract and 'SPACE = "black-forest-labs/FLUX.1-Kontext-Dev"' in tool.read_text(encoding="utf-8")
+
+
+def test_the_regs_corpus_says_where_every_file_came_from():
+    regs = KITS / "regs" / "regs"
+    sources = (regs / "SOURCES.md").read_text(encoding="utf-8")
+    for doc in regs.rglob("*.md"):
+        if doc.name != "SOURCES.md":
+            assert f"`{doc.relative_to(regs).as_posix()}`" in sources, doc.name
+            assert "https://" in doc.read_text(encoding="utf-8"), doc.name  # each extract links its source
+    assert "Not verified" in sources
+
+
+def test_the_system_kit_brings_only_the_system_card():
+    """Students build their own system from scratch: the kit must not do it for them."""
+    files = sorted(p.relative_to(KITS / "system").as_posix() for p in (KITS / "system").rglob("*") if p.is_file())
+    assert files == [".claude/settings.json", ".claude/skills/system-card/SKILL.md"]
+    card = (KITS / "system" / ".claude" / "skills" / "system-card" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Theme cards page" in card and "themes/" not in card

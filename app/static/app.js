@@ -550,9 +550,200 @@ async function clientsWidget(root) {
     el("div", { class: "side" }, cards, "guess" in root.dataset ? reveal : null)));
 }
 
+// ---------------------------------------------------------------- retrieve (Session 4: what RAG does, on the regs kit)
+// Ask a question; every passage in regs/ gets a score for the words it shares with it; the best few go on
+// "the desk", the only text the model would read. data-questions: presets separated by |. data-k: desk size.
+// data-ask="n" runs the n-th preset when the slide opens.
+function retrieveWidget(root) {
+  const k = Number(root.dataset.k || 3);
+  const box = el("input", { type: "text", value: "", placeholder: "Ask the folder a question", style: "flex:1" });
+  const go = el("button", { onclick: () => ask(box.value) }, "Search");
+  box.addEventListener("keydown", e => { if (e.key === "Enter") ask(box.value); });
+  const presets = (root.dataset.questions || "").split("|").filter(Boolean)
+    .map(q => el("button", { class: "ghost", onclick: () => { box.value = q; ask(q); } }, q));
+  const folder = el("div", { class: "rag-folder" });
+  const desk = el("div", { class: "rag-desk" });
+  const out = el("div");
+  const mark = (text, hits) => {
+    if (!hits.length) return [text];
+    const re = new RegExp(String.raw`\b(${hits.map(w => w.replace(/[^a-z0-9-]/g, "")).join("|")})s?\b`, "gi");
+    const parts = []; let last = 0;
+    for (const m of text.matchAll(re)) { parts.push(text.slice(last, m.index), el("mark", {}, m[0])); last = m.index + m[0].length; }
+    return [...parts, text.slice(last)];
+  };
+  const name = p => `${p.file.replace(/^regs\//, "")} · ${p.heading}`;
+  // As the page reads, not its Markdown: no table rule lines, quote marks or bold stars.
+  const tidy = text => text.replace(/^\|[-| :]+\|$\n?/gm, "").replace(/^> /gm, "").replace(/\*\*/g, "");
+  async function ask(q) {
+    if (!q.trim()) return;
+    go.disabled = true;
+    try {
+      const r = await getJSON(`/api/retrieve?k=${k}&q=${encodeURIComponent(q)}`);
+      const top = Math.max(...r.passages.map(p => p.score), 1);
+      const onDesk = new Set(r.desk.map(p => p.text));
+      folder.replaceChildren(el("h5", {}, `The folder: ${r.passages.length} passages, scored`), ...r.passages.map(p =>
+        el("div", { class: "rag-row" + (onDesk.has(p.text) ? " on" : "") + (p.score ? "" : " zero") },
+          el("span", { class: "rag-name" }, name(p)),
+          el("span", { class: "rag-bar" }, el("i", { style: `width:${100 * p.score / top}%` })),
+          el("span", { class: "rag-score" }, p.score.toFixed(1)))));
+      desk.replaceChildren(el("h5", {}, `The desk: what the model reads (top ${k})`),
+        ...(r.desk.length ? r.desk.map(p => el("div", { class: "rag-page" },
+          el("div", { class: "rag-name" }, name(p)), el("p", {}, ...mark(tidy(p.text), p.matched)))) :
+          [el("p", { class: "muted" }, "Nothing shares a word with the question: the desk is empty.")]));
+      out.replaceChildren(
+        el("p", { class: "rag-left" }, el("strong", {}, "Not on the desk: "), r.left_out.map(f => f.replace(/^regs\//, "")).join(" · ") || "nothing"),
+        el("details", { class: "behind" }, el("summary", {}, "Behind the scenes: how the passages were scored"),
+          el("p", {}, `Words searched for: ${r.words.join(", ")}. Common words (the, what, may…) are dropped. A passage scores for each word it shares with the question, more for words that are rare in the folder and a little more for words it repeats. This is keyword search: "build" doesn't find "building", and "permission" doesn't find "permits". Real systems usually match by meaning instead (embeddings).`)));
+    } catch (e) { out.replaceChildren(el("p", { class: "err" }, e.message)); }
+    go.disabled = false;
+  }
+  root.append(el("h4", {}, "Search the regs/ folder"), el("div", { class: "row" }, box, go),
+    el("div", { class: "rag-presets" }, presets), el("div", { class: "rag" }, folder, desk), out);
+  if (root.dataset.ask) presets[Number(root.dataset.ask) - 1]?.click();  // data-ask="n": start on the n-th question
+}
+
 // ---------------------------------------------------------------- wiring
+// ---------------------------------------------------------------- the draw (Session 4)
+// The cards come from slides/themes.md, the one place they're written. The record (who took which card) lives only in
+// this browser's localStorage, so it survives changing slides, refreshing and restarting the app, and students' names
+// never leave the instructor's computer. data-view="overview": the record as a table, to copy or clear.
+const DRAW_KEY = "ads-draw-session-4";
+const loadDraw = () => {
+  try { const s = JSON.parse(localStorage.getItem(DRAW_KEY)); return { pairs: s?.pairs || [], pending: s?.pending || null }; }
+  catch (e) { return { pairs: [], pending: null }; }
+};
+const saveDraw = s => { try { localStorage.setItem(DRAW_KEY, JSON.stringify(s)); } catch (e) { /* storage blocked */ } };
+
+// "## 3. Roof split" … "### The client" … "### In their words" > quote: number, title, client and the quote's first sentence.
+function themeCards(text) {
+  return text.split(/^## /m).slice(1).map(block => {
+    const m = block.match(/^(\d+)\.\s+(.+)/);
+    if (!m) return null;
+    const section = name => (block.split(new RegExp(`^### ${name}[ \\t]*$`, "m"))[1] || "").split(/^### /m)[0].trim();
+    const quote = section("In their words").replace(/^>\s?/gm, "").replace(/\s+/g, " ").trim();
+    return { n: +m[1], title: m[2].trim(), client: section("The client"), line: (quote.match(/^.*?[.?!](?=\s|$)/) || [quote])[0] };
+  }).filter(Boolean);
+}
+
+async function drawWidget(root) {
+  const cards = themeCards((await getJSON("/api/file?path=slides/themes.md")).text);
+  if (root.dataset.view === "overview") return drawOverview(root, cards);
+  const names = el("input", { type: "text", placeholder: "the pair's names", "aria-label": "names of the pair", size: 30 });
+  const rollBtn = el("button", { onclick: roll }, "Roll");
+  const msg = el("p", { class: "muted draw-msg" });
+  const extra = el("div");
+  const grid = el("div", { class: "draw-grid" });
+  const state = loadDraw();
+  if (state.pending) names.value = state.pending.names || "";
+  names.addEventListener("input", () => keepPending());
+
+  function keepPending(rolled) {
+    const s = loadDraw();
+    s.pending = { names: names.value, rolled: rolled ?? s.pending?.rolled ?? [] };
+    saveDraw(s);
+  }
+  function paint() {
+    const s = loadDraw(), taken = new Map(s.pairs.map(p => [p.card, p])), rolled = s.pending?.rolled || [];
+    grid.replaceChildren(...cards.map(c => {
+      const who = taken.get(c.n);
+      const card = el("div", { class: "draw-card" + (who ? " taken" : "") + (rolled.includes(c.n) && !who ? " rolled" : ""),
+        role: "button", tabindex: who ? -1 : 0, "aria-label": `card ${c.n}, ${c.title}` },
+        el("span", { class: "draw-n" }, String(c.n)), el("strong", {}, c.title),
+        el("span", { class: "draw-client" }, c.client), el("span", { class: "draw-line" }, `“${c.line}”`),
+        who ? el("span", { class: "draw-who" }, who.names,
+          el("button", { class: "ghost draw-undo", title: "give the card back", onclick: e => { e.stopPropagation(); undo(c.n); } }, "×")) : null);
+      if (!who) {
+        card.addEventListener("click", () => choose(c));
+        card.addEventListener("keydown", e => { if (e.key === "Enter") choose(c); });
+      }
+      return card;
+    }));
+    const left = cards.length - s.pairs.length;
+    rollBtn.disabled = left === 0;
+    if (!msg.dataset.keep) msg.textContent = left === 0 ? "Every card is taken." :
+      rolled.length ? `Rolled: ${rolled.join(" and ")}. The pair chooses one: click it. (Any free card can be clicked.)` :
+      `${s.pairs.length} pair${s.pairs.length === 1 ? "" : "s"} drawn, ${left} card${left === 1 ? "" : "s"} left. Type the names, then roll.`;
+    delete msg.dataset.keep;
+  }
+  function say(text) { msg.textContent = text; msg.dataset.keep = "1"; }
+  async function roll() {
+    const s = loadDraw(), free = cards.map(c => c.n).filter(n => !s.pairs.some(p => p.card === n));
+    if (free.length <= 2) { keepPending(free); paint(); return; }
+    rollBtn.disabled = true;
+    const picked = [];
+    try {
+      // one call rolls a dozen dice; read them in order and keep the first two free, different cards
+      for (let tries = 0; picked.length < 2 && tries < 5; tries++) {
+        const r = await getJSON(`/api/dice?sides=${cards.length}&count=12`);
+        for (const n of r.rolls) if (free.includes(n) && !picked.includes(n) && picked.length < 2) picked.push(n);
+        extra.replaceChildren(behind(r));
+      }
+      keepPending(picked);
+    } catch (e) { extra.replaceChildren(el("p", { class: "err" }, e.message)); }
+    rollBtn.disabled = false;
+    paint();
+  }
+  function choose(c) {
+    const who = names.value.trim();
+    if (!who) { say("Type the pair's names first."); names.focus(); paint(); return; }
+    const s = loadDraw();
+    if (s.pairs.some(p => p.card === c.n)) return;
+    s.pairs.push({ names: who, card: c.n, title: c.title, client: c.client, time: new Date().toISOString() });
+    s.pending = null;
+    saveDraw(s);
+    names.value = "";
+    extra.replaceChildren();
+    say(`${who}: card ${c.n}, ${c.title}.`);
+    paint();
+  }
+  function undo(n) {
+    const s = loadDraw(), p = s.pairs.find(p => p.card === n);
+    if (!p || !confirm(`Give card ${n} back? (${p.names})`)) return;
+    s.pairs = s.pairs.filter(q => q.card !== n);
+    saveDraw(s);
+    paint();
+  }
+  window.addEventListener("storage", e => { if (e.key === DRAW_KEY) paint(); });  // another tab changed the record
+  root.append(el("h4", {}, "The draw"), el("div", { class: "row draw-top" }, names, rollBtn), msg, grid, extra);
+  paint();
+}
+
+function drawOverview(root, cards) {
+  const table = el("table", { class: "draw-table" });
+  const msg = el("p", { class: "muted" });
+  const out = el("div");
+  const clock = iso => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const asText = pairs => pairs.map(p => `${p.names}: ${p.card}. ${p.title} (${p.client})`).join("\n");
+  function paint() {
+    const pairs = [...loadDraw().pairs].sort((a, b) => a.card - b.card);
+    msg.textContent = pairs.length ? `${pairs.length} pair${pairs.length === 1 ? "" : "s"}, ${cards.length - pairs.length} cards left.`
+      : "Nobody has drawn yet. The record fills in on the draw slide, in this browser.";
+    table.replaceChildren(...(pairs.length ? [
+      el("thead", {}, el("tr", {}, ...["Pair", "Card", "Client", "Drawn"].map(h => el("th", {}, h)))),
+      el("tbody", {}, ...pairs.map(p => el("tr", {}, el("td", {}, p.names), el("td", {}, `${p.card}. ${p.title}`),
+        el("td", {}, p.client), el("td", {}, clock(p.time)))))] : []));
+  }
+  async function copy() {
+    const text = asText([...loadDraw().pairs].sort((a, b) => a.card - b.card));
+    try { await navigator.clipboard.writeText(text); out.replaceChildren(el("p", { class: "muted" }, "Copied.")); }
+    catch (e) { out.replaceChildren(el("textarea", { rows: 6, readonly: "" }, text)); }  // no clipboard: select it by hand
+  }
+  function clear() {
+    if (!confirm("Clear the whole draw record? It can't be undone.")) return;
+    try { localStorage.removeItem(DRAW_KEY); } catch (e) { /* nothing stored */ }
+    out.replaceChildren();
+    paint();
+  }
+  window.addEventListener("storage", e => { if (e.key === DRAW_KEY) paint(); });
+  root.append(el("h4", {}, "Who drew what"), msg, table,
+    el("div", { class: "row" }, el("button", { class: "ghost", onclick: copy }, "Copy as text"),
+      el("button", { class: "ghost", onclick: clear }, "Clear all")), out);
+  paint();
+}
+
 const WIDGETS = { add: addWidget, dice, "llm-vs-tool": llmVsTool, tries, tower: towerWidget, file: fileWidget, skill: skillWidget,
-  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact, clients: clientsWidget };
+  context: contextWidget, takeaway, gallery: galleryWidget, figure, contact, clients: clientsWidget, retrieve: retrieveWidget,
+  draw: drawWidget };
 const UNBOXED = new Set(["figure", "contact"]);
 const loading = [...document.querySelectorAll("[data-widget]")].map(root => {
   const make = WIDGETS[root.dataset.widget];

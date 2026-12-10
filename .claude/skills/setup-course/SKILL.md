@@ -1,6 +1,6 @@
 ---
 name: setup-course
-description: Sets up and checks a student's computer for the course. Installs uv, prepares the course app, tests the add, dice and tower tools, (from Session 2) checks that Claude can reach Rhino, Grasshopper and Ladybug, and (from Session 3) checks the appraisal tool and the client page. Use when the student says setup, install, get started, or that something isn't working.
+description: Sets up and checks a student's computer for the course. Installs uv, prepares the course app, tests the add, dice and tower tools, (from Session 2) checks that Claude can reach Rhino, Grasshopper and Ladybug, (from Session 3) checks the appraisal tool and the client page, and (Session 4) that the optional render tool starts. Use when the student says setup, install, get started, or that something isn't working.
 ---
 
 # Setup
@@ -30,7 +30,8 @@ Get this computer ready for the course, explaining each step in one plain senten
    - **Appraisal.** Run `uv run kits/workflow/tools/appraisal.py --gfa 4800`. The last line should be `Profit on cost: -14.3 %`.
    - **Client page.** Run `uv run kits/client-page/tools/client_page/serve.py --port 8799 --no-browser --folder <a new empty folder in the system's temporary folder>` in the background. Wait for its line `Client page: http://127.0.0.1:8799`, then stop it. If the port is taken, try 8798. Then run `uv run kits/client-page/tools/client_page/wait.py --seconds 0 --folder <the same temporary folder>`: it should say `Nothing yet`.
    - **pdf skill.** Say whether you have a skill called `pdf`. Nothing to install: the course works without it.
-7. **Summary.** Give a short checklist of what works and anything still to fix. If everything works, tell the student to type `/start-course` to open the course app.
+7. **Session 4 (optional).** Only if the student wants renders. Run `uv run kits/render/tools/render.py --help`: it should print the usage. Don't send a picture: a render uses the student's free quota. Say that a free Hugging Face account gives more renders, and that they sign in once with `uvx --from huggingface_hub hf auth login` themselves, in a terminal (it opens their browser to sign in, or takes a token from their account page): never ask them to paste a token into the chat.
+8. **Summary.** Give a short checklist of what works and anything still to fix. If everything works, tell the student to type `/start-course` to open the course app.
 
 ## Rules
 
